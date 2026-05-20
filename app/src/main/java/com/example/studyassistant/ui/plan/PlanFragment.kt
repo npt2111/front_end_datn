@@ -1,5 +1,6 @@
 package com.example.studyassistant.ui.plan
 
+import android.app.AlertDialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -7,11 +8,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.navigation.fragment.findNavController
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
+import com.example.studyassistant.api.PlanApiService
+import com.example.studyassistant.data.ApiResult
+import com.example.studyassistant.data.PlanTask
 import com.example.studyassistant.databinding.FragmentPlanBinding
+import com.example.studyassistant.utils.SessionManager
 import com.kizitonwose.calendar.core.WeekDay
 import com.kizitonwose.calendar.view.DaySize
 import com.kizitonwose.calendar.view.ViewContainer
@@ -22,15 +30,19 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class PlanFragment : Fragment() {
 
     private var _binding: FragmentPlanBinding? = null
     private val binding get() = _binding!!
     private val today = LocalDate.now()
+    private var selectedDate = today
     private var visibleWeekStart = today
     private var weekCalendarView: WeekCalendarView? = null
+    private lateinit var taskAdapter: PlanTaskAdapter
     private val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
+    private val scheduleDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale("vi", "VN"))
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -42,7 +54,14 @@ class PlanFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setButton()
+        setupTaskList()
         setupCalendarPanel()
+        loadTasks()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) loadTasks()
     }
 
     private fun setButton() {
@@ -86,6 +105,7 @@ class PlanFragment : Fragment() {
         weekCalendar.setup(today.minusYears(2), today.plusYears(2), DayOfWeek.SUNDAY)
         weekCalendar.scrollToWeek(today)
         updateMonthTitle(today)
+        updateScheduleTitle()
 
         binding.imgPrevMonth.setOnClickListener {
             weekCalendarView?.smoothScrollToWeek(visibleWeekStart.minusMonths(1))
@@ -99,6 +119,18 @@ class PlanFragment : Fragment() {
         }
     }
 
+    private fun setupTaskList() {
+        taskAdapter = PlanTaskAdapter(
+            onStatusClick = { task -> toggleTaskStatus(task) },
+            onEditClick = { task -> openEditTask(task) },
+            onDeleteClick = { task -> confirmDeleteTask(task) }
+        )
+        binding.rvTasks.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = taskAdapter
+        }
+    }
+
     private inner class PlanWeekDayContainer(view: View) : ViewContainer(view) {
         private val weekdayText: TextView = view.findViewById(R.id.tvWeekDay)
         private val dayText: TextView = view.findViewById(R.id.tvDay)
@@ -106,25 +138,49 @@ class PlanFragment : Fragment() {
         private val boldFont = ResourcesCompat.getFont(context, R.font.fontbold)
         private val regularFont = ResourcesCompat.getFont(context, R.font.fontregular)
 
+        init {
+            view.setOnClickListener {
+                val oldSelectedDate = selectedDate
+                selectedDate = boundDate
+                updateMonthTitle(selectedDate)
+                weekCalendarView?.notifyDateChanged(oldSelectedDate)
+                weekCalendarView?.notifyDateChanged(selectedDate)
+                updateScheduleTitle()
+                loadTasks()
+            }
+        }
+
+        private var boundDate: LocalDate = today
+
         fun bind(data: WeekDay) {
             val date = data.date
+            boundDate = date
             val isToday = date == today
+            val isSelected = date == selectedDate
 
             weekdayText.text = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
-            weekdayText.typeface = if (isToday) boldFont else regularFont
+            weekdayText.typeface = if (isSelected || isToday) boldFont else regularFont
             weekdayText.setTextColor(
                 ContextCompat.getColor(
                     context,
-                    if (isToday) R.color.plan_blue else R.color.plan_text_secondary
+                    when {
+                        isSelected -> R.color.success_green
+                        isToday -> R.color.plan_blue
+                        else -> R.color.plan_text_secondary
+                    }
                 )
             )
 
             dayText.text = date.dayOfMonth.toString()
-            dayText.typeface = if (isToday) boldFont else regularFont
+            dayText.typeface = if (isSelected || isToday) boldFont else regularFont
             dayText.setTextColor(
                 ContextCompat.getColor(
                     context,
-                    if (isToday) R.color.plan_blue else R.color.plan_text_primary
+                    when {
+                        isSelected -> R.color.success_green
+                        isToday -> R.color.plan_blue
+                        else -> R.color.plan_text_primary
+                    }
                 )
             )
             dayText.background = null
@@ -133,6 +189,88 @@ class PlanFragment : Fragment() {
 
     private fun updateMonthTitle(date: LocalDate) {
         binding.tvMonth.text = date.format(monthFormatter)
+    }
+
+    private fun updateScheduleTitle() {
+        binding.tvScheduleTitle.text = "Lịch học: ${selectedDate.format(scheduleDateFormatter)}"
+    }
+
+    private fun loadTasks() {
+        val userId = SessionManager.getUserId(requireContext())
+        if (userId.isNullOrBlank()) {
+            renderTasks(emptyList())
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = PlanApiService.listTasks(userId, selectedDate.toString())) {
+                is ApiResult.Success -> renderTasks(result.data.tasks)
+                is ApiResult.Error -> {
+                    renderTasks(emptyList())
+                    toast(result.message)
+                }
+            }
+        }
+    }
+
+    private fun toggleTaskStatus(task: PlanTask) {
+        val taskId = task.idTask ?: return
+        val newStatus = if (task.status.equals("done", ignoreCase = true)) "pending" else "done"
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = PlanApiService.updateTaskStatus(taskId, newStatus)) {
+                is ApiResult.Success -> loadTasks()
+                is ApiResult.Error -> toast(result.message)
+            }
+        }
+    }
+
+    private fun openEditTask(task: PlanTask) {
+        val args = Bundle().apply {
+            putString("id_task", task.idTask.orEmpty())
+            putString("task_name", task.taskName.orEmpty())
+            putString("subject", task.subject.orEmpty())
+            putString("task_date", task.taskDate.orEmpty())
+            putString("start_time", task.startTime.orEmpty())
+            putString("end_time", task.endTime.orEmpty())
+            putString("priority", task.priority.orEmpty())
+            putString("status", task.status.orEmpty())
+        }
+        findNavController().navigate(R.id.editPlanFragment, args)
+    }
+
+    private fun confirmDeleteTask(task: PlanTask) {
+        val taskId = task.idTask ?: return
+        AlertDialog.Builder(requireContext())
+            .setTitle("Xóa nhiệm vụ")
+            .setMessage("Bạn có muốn xóa nhiệm vụ này không?")
+            .setNegativeButton("Không", null)
+            .setPositiveButton("Có") { _, _ ->
+                deleteTask(taskId)
+            }
+            .show()
+    }
+
+    private fun deleteTask(taskId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = PlanApiService.deleteTask(taskId)) {
+                is ApiResult.Success -> {
+                    toast(result.data.message ?: "Đã xóa nhiệm vụ.")
+                    loadTasks()
+                }
+                is ApiResult.Error -> toast(result.message)
+            }
+        }
+    }
+
+    private fun renderTasks(tasks: List<PlanTask>) {
+        taskAdapter.submitList(tasks)
+        binding.tvTaskCount.text = "${tasks.size} nhiệm vụ"
+        binding.tvEmptyTasks.visibility = if (tasks.isEmpty()) View.VISIBLE else View.GONE
+        binding.rvTasks.visibility = if (tasks.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun toast(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

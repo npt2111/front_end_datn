@@ -42,6 +42,10 @@
         android:name="com.example.studyassistant.ui.plan.AddPlanFragment"
         android:label="Add Plan" />
     <fragment
+        android:id="@+id/editPlanFragment"
+        android:name="com.example.studyassistant.ui.plan.editplan.EditPlanFragment"
+        android:label="Edit Plan" />
+    <fragment
         android:id="@+id/statsFragment"
         android:name="com.example.studyassistant.ui.stats.StatsFragment"
         android:label="Stats" />
