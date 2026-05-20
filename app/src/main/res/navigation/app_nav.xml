@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/app_nav"
+    app:startDestination="@+id/loginFragment"
+    >
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.studyassistant.ui.login.LoginFragment"
+        android:label="Login" />
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.example.studyassistant.ui.register.RegisterFragment"
+        android:label="Register" />
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.studyassistant.ui.home.HomeFragment"
+        android:label="Home" />
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.studyassistant.ui.profile.ProfileFragment"
+        android:label="Profile" />
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="com.example.studyassistant.ui.profile.editprofile.EditProfileFragment"
+        android:label="Edit Profile">
+        <argument
+            android:name="isNewUser"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+    <fragment
+        android:id="@+id/changePasswordFragment"
+        android:name="com.example.studyassistant.ui.profile.changepassword.ChangePasswordFragment"
+        android:label="Change Password" />
+    <fragment
+        android:id="@+id/planFragment"
+        android:name="com.example.studyassistant.ui.plan.PlanFragment"
+        android:label="Plan" />
+    <fragment
+        android:id="@+id/addPlanFragment"
+        android:name="com.example.studyassistant.ui.plan.AddPlanFragment"
+        android:label="Add Plan" />
+    <fragment
+        android:id="@+id/statsFragment"
+        android:name="com.example.studyassistant.ui.stats.StatsFragment"
+        android:label="Stats" />
+    <fragment
+        android:id="@+id/uploadFragment"
+        android:name="com.example.studyassistant.ui.upload.UploadFragment"
+        android:label="Upload" />
+    <fragment
+        android:id="@+id/resultUploadFragment"
+        android:name="com.example.studyassistant.ui.upload.ResultUploadFragment"
+        android:label="Result Upload" />
+</navigation>

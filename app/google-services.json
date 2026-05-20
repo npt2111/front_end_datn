@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "583240555172",
+    "firebase_url": "https://stumanager-b7a8e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "stumanager-b7a8e",
+    "storage_bucket": "stumanager-b7a8e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583240555172:android:fd307ce926106565cca431",
+        "android_client_info": {
+          "package_name": "com.example.studentmanagerapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvxnVNyqeuDD4iv7SMlGzJLzFoS-acyxc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583240555172:android:f15aa52766d7fc4ecca431",
+        "android_client_info": {
+          "package_name": "com.example.studyassistant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvxnVNyqeuDD4iv7SMlGzJLzFoS-acyxc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
