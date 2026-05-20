@@ -11,6 +11,17 @@ data class CreatePlanTaskRequest(
     @SerialName("task_date") val taskDate: String,
     @SerialName("start_time") val startTime: String,
     @SerialName("end_time") val endTime: String,
+    val priority: String,
+    val status: String = "pending"
+)
+
+@Serializable
+data class UpdatePlanTaskRequest(
+    @SerialName("task_name") val taskName: String,
+    val subject: String,
+    @SerialName("task_date") val taskDate: String,
+    @SerialName("start_time") val startTime: String,
+    @SerialName("end_time") val endTime: String,
     val priority: String
 )
 
@@ -18,6 +29,16 @@ data class CreatePlanTaskRequest(
 data class PlanTaskResponse(
     val message: String? = null,
     val task: PlanTask? = null
+)
+
+@Serializable
+data class PlanTaskListResponse(
+    val tasks: List<PlanTask> = emptyList()
+)
+
+@Serializable
+data class UpdatePlanTaskStatusRequest(
+    val status: String
 )
 
 @Serializable
@@ -30,5 +51,6 @@ data class PlanTask(
     @SerialName("start_time") val startTime: String? = null,
     @SerialName("end_time") val endTime: String? = null,
     val priority: String? = null,
+    val status: String? = null,
     @SerialName("created_at") val createdAt: String? = null
 )

@@ -493,7 +493,7 @@
                 android:letterSpacing="0.08"
                 android:text="Hỗ trợ"
                 android:textColor="#9AA0B3"
-                android:textSize="11sp" />
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

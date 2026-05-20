@@ -2,7 +2,10 @@ package com.example.studyassistant.api
 
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.CreatePlanTaskRequest
+import com.example.studyassistant.data.PlanTaskListResponse
 import com.example.studyassistant.data.PlanTaskResponse
+import com.example.studyassistant.data.UpdatePlanTaskRequest
+import com.example.studyassistant.data.UpdatePlanTaskStatusRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
@@ -12,6 +15,9 @@ import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.post
+import io.ktor.client.request.get
+import io.ktor.client.request.patch
+import io.ktor.client.request.delete
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -49,6 +55,70 @@ object PlanApiService {
             val response: PlanTaskResponse = client.post("/api/planner/tasks/") {
                 setBody(request)
             }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun listTasks(userId: String, taskDate: String): ApiResult<PlanTaskListResponse> {
+        return try {
+            val response: PlanTaskListResponse = client.get(
+                "/api/planner/tasks/?id_user=$userId&task_date=$taskDate"
+            ).body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun updateTaskStatus(
+        taskId: String,
+        status: String
+    ): ApiResult<PlanTaskResponse> {
+        return try {
+            val response: PlanTaskResponse = client.patch("/api/planner/tasks/$taskId/status/") {
+                setBody(UpdatePlanTaskStatusRequest(status))
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun updateTask(
+        taskId: String,
+        request: UpdatePlanTaskRequest
+    ): ApiResult<PlanTaskResponse> {
+        return try {
+            val response: PlanTaskResponse = client.patch("/api/planner/tasks/$taskId/") {
+                setBody(request)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun deleteTask(taskId: String): ApiResult<PlanTaskResponse> {
+        return try {
+            val response: PlanTaskResponse = client.delete("/api/planner/tasks/$taskId/").body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
