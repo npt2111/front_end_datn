@@ -4,21 +4,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultUploadBinding
+import com.example.studyassistant.ui.summarize.SummarizeFragment
 
 class ResultUploadFragment : Fragment() {
 
     companion object {
         const val ARG_FILE_NAME = "arg_file_name"
-        const val ARG_SUMMARY = "arg_summary"
-        const val ARG_KEY_POINTS = "arg_key_points"
-        const val ARG_JOB_ID = "arg_job_id"
+        const val ARG_READ_ID = "arg_read_id"
+        const val ARG_WORD_COUNT = "arg_word_count"
     }
 
     private val viewModel: ResultUploadViewModel by viewModels()
@@ -43,12 +43,12 @@ class ResultUploadFragment : Fragment() {
 
     private fun initDataFromArguments() {
         val fileName = arguments?.getString(ARG_FILE_NAME)
-        val summary = arguments?.getString(ARG_SUMMARY)
-        val keyPoints = arguments?.getStringArrayList(ARG_KEY_POINTS)?.toList().orEmpty()
+        val readId = arguments?.getString(ARG_READ_ID)
+        val wordCount = arguments?.getInt(ARG_WORD_COUNT) ?: 0
         viewModel.setResultData(
             fileName = fileName,
-            summary = summary,
-            keyPoints = keyPoints,
+            readResultId = readId,
+            wordCount = wordCount,
         )
     }
 
@@ -69,34 +69,30 @@ class ResultUploadFragment : Fragment() {
         binding.btnQuiz.setOnClickListener {
             Toast.makeText(requireContext(), "Quiz feature is coming soon.", Toast.LENGTH_SHORT).show()
         }
+        binding.btnSummarize.setOnClickListener {
+            val state = viewModel.state.value
+            if (state?.readResultId.isNullOrBlank()) {
+                Toast.makeText(requireContext(), "Thieu ket qua doc file.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            findNavController().navigate(
+                R.id.summarizeFragment,
+                bundleOf(
+                    SummarizeFragment.ARG_READ_ID to state?.readResultId,
+                    SummarizeFragment.ARG_FILE_NAME to state?.fileName,
+                ),
+            )
+        }
     }
 
     private fun observeState() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             binding.tvFileTitle.text = state.fileName
-            //binding.tvFileMeta.text = state.fileMeta
-            binding.tvSummaryContent.text = state.summary
-            renderKeyPoints(state.keyPoints)
-        }
-    }
-
-    private fun renderKeyPoints(points: List<String>) {
-        binding.layoutKeyPoints.removeAllViews()
-
-        val source = if (points.isEmpty()) {
-            listOf(getString(R.string.result_default_point))
-        } else {
-            points
-        }
-
-        for (point in source) {
-            val itemView = layoutInflater.inflate(
-                R.layout.item_result_key_point,
-                binding.layoutKeyPoints,
-                false,
-            )
-            itemView.findViewById<TextView>(R.id.tvKeyPointText).text = point
-            binding.layoutKeyPoints.addView(itemView)
+            binding.tvNameDocument.text = if (state.wordCount > 0) {
+                "Da doc ${state.wordCount} tu"
+            } else {
+                "Da doc noi dung file"
+            }
         }
     }
 

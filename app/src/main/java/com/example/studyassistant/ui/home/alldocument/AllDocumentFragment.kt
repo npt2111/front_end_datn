@@ -1,0 +1,97 @@
+package com.example.studyassistant.ui.home.alldocument
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.studyassistant.R
+import com.example.studyassistant.databinding.FragmentAllDocumentBinding
+import com.example.studyassistant.ui.home.Fragment.document.MyDocumentAdapter
+import com.example.studyassistant.ui.home.Fragment.document.MyDocumentItem
+import com.example.studyassistant.ui.upload.ResultUploadFragment
+import com.example.studyassistant.utils.SessionManager
+
+class AllDocumentFragment : Fragment() {
+    private val viewModel: AllDocumentViewModel by viewModels()
+    private var _binding: FragmentAllDocumentBinding? = null
+    private val binding get() = _binding!!
+
+    private val documentAdapter = MyDocumentAdapter(
+        onItemClick = { item -> openResult(item) },
+        onDeleteClick = { item -> deleteDocument(item) },
+    )
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        _binding = FragmentAllDocumentBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupRecyclerView()
+        setupActions()
+        observeData()
+        viewModel.loadDocuments(SessionManager.getUserId(requireContext()).orEmpty())
+    }
+
+    private fun setupRecyclerView() {
+        binding.rvAllDocument.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = documentAdapter
+            setHasFixedSize(true)
+        }
+    }
+
+    private fun setupActions() {
+        binding.btnBack.setOnClickListener {
+            findNavController().popBackStack()
+        }
+    }
+
+    private fun observeData() {
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            documentAdapter.submitItems(state.documents)
+            binding.tvEmpty.visibility = if (!state.isLoading && state.documents.isEmpty()) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+            if (!state.error.isNullOrBlank()) {
+                Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun openResult(item: MyDocumentItem) {
+        findNavController().navigate(
+            R.id.resultUploadFragment,
+            bundleOf(
+                ResultUploadFragment.ARG_FILE_NAME to item.title,
+                ResultUploadFragment.ARG_READ_ID to item.readId,
+                ResultUploadFragment.ARG_WORD_COUNT to item.wordCount,
+            ),
+        )
+    }
+
+    private fun deleteDocument(item: MyDocumentItem) {
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        viewModel.deleteDocument(userId = userId, readId = item.readId) {
+            Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
