@@ -18,21 +18,21 @@
 
         <ImageView
             android:id="@+id/btnBack"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:src="@drawable/ic_back"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="#7D8698" />
+            app:tint="@color/blue" />
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fontbold"
-            android:text="@string/upload_title"
-            android:textColor="#182033"
+            android:text="Nhập tài liệu"
+            android:textColor="@color/blue"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -103,7 +103,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:fontFamily="@font/fontbold"
-                    android:text="@string/upload_document_title"
+                    android:text="Tải tài liệu"
                     android:textColor="#182033"
                     android:textSize="16sp" />
 
@@ -114,7 +114,7 @@
                     android:fontFamily="@font/fontregular"
                     android:gravity="center"
                     android:lineSpacingExtra="2dp"
-                    android:text="@string/upload_document_desc"
+                    android:text="Chọn tệp PDF, DOCX để đọc nội dung."
                     android:textColor="#6C7487"
                     android:textSize="13sp" />
 
@@ -127,7 +127,7 @@
                     android:fontFamily="@font/fontbold"
                     android:gravity="center"
                     android:paddingHorizontal="28dp"
-                    android:text="@string/upload_choose_file"
+                    android:text="+ Chọn tài liệu"
                     android:textColor="@color/white"
                     android:textSize="15sp" />
 
@@ -173,7 +173,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:fontFamily="@font/fontregular"
-                    android:text="@string/upload_processing"
+                    android:text="Đang xử lý nội dung..."
                     android:textColor="#778195"
                     android:textSize="12sp"
                     app:layout_constraintEnd_toStartOf="@id/tvPercent"
@@ -194,29 +194,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvProcessing" />
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/progressAnalyze">
 
-                    <ImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:src="@drawable/ic_upload_clock_outline" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:fontFamily="@font/fontregular"
-                        android:text="@string/upload_eta"
-                        android:textColor="#8A94A8"
-                        android:textSize="12sp" />
-                </LinearLayout>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

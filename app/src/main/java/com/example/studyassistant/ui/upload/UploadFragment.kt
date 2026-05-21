@@ -112,10 +112,9 @@ class UploadFragment : Fragment() {
             binding.tvPercent.text = "$safeProgress%"
 
             binding.tvAnalyzing.text = when ((state.status ?: "").lowercase()) {
-                "queued" -> "Dang xep hang..."
-                "processing" -> "AI dang phan tich..."
-                "done" -> "Hoan tat"
-                "failed" -> "That bai"
+                "processing" -> "Dang doc file..."
+                "done" -> "Doc file hoan tat"
+                "failed" -> "Doc file that bai"
                 else -> getString(R.string.upload_analyzing)
             }
 
@@ -134,17 +133,16 @@ class UploadFragment : Fragment() {
 
             if (
                 !hasNavigatedResult &&
-                !state.summary.isNullOrBlank() &&
-                !state.jobId.isNullOrBlank()
+                !state.readResultId.isNullOrBlank() &&
+                state.status.equals("done", ignoreCase = true)
             ) {
                 hasNavigatedResult = true
                 findNavController().navigate(
                     R.id.resultUploadFragment,
                     bundleOf(
                         ResultUploadFragment.ARG_FILE_NAME to (state.fileName ?: "Document"),
-                        ResultUploadFragment.ARG_SUMMARY to state.summary,
-                        ResultUploadFragment.ARG_KEY_POINTS to ArrayList(state.keyPoints),
-                        ResultUploadFragment.ARG_JOB_ID to state.jobId,
+                        ResultUploadFragment.ARG_READ_ID to state.readResultId,
+                        ResultUploadFragment.ARG_WORD_COUNT to state.wordCount,
                     ),
                 )
             }

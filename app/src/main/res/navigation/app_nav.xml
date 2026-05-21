@@ -57,4 +57,12 @@
         android:id="@+id/resultUploadFragment"
         android:name="com.example.studyassistant.ui.upload.ResultUploadFragment"
         android:label="Result Upload" />
+    <fragment
+        android:id="@+id/allDocumentFragment"
+        android:name="com.example.studyassistant.ui.home.alldocument.AllDocumentFragment"
+        android:label="All Document" />
+    <fragment
+        android:id="@+id/summarizeFragment"
+        android:name="com.example.studyassistant.ui.summarize.SummarizeFragment"
+        android:label="Summarize" />
 </navigation>

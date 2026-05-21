@@ -1,6 +1,8 @@
 package com.example.studyassistant.api
 
 import com.example.studyassistant.data.ApiResult
+import com.example.studyassistant.data.DocumentReadListResponse
+import com.example.studyassistant.data.DocumentReadResponse
 import com.example.studyassistant.data.SummaryJobListResponse
 import com.example.studyassistant.data.SummaryJobResponse
 import io.ktor.client.HttpClient
@@ -13,6 +15,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
@@ -55,9 +58,9 @@ object DocumentApiService {
         fileName: String,
         mimeType: String,
         fileBytes: ByteArray,
-    ): ApiResult<SummaryJobResponse> {
+    ): ApiResult<DocumentReadResponse> {
         return try {
-            val response: SummaryJobResponse = client.submitFormWithBinaryData(
+            val response: DocumentReadResponse = client.submitFormWithBinaryData(
                 url = "/api/documents/upload/",
                 formData = formData {
                     append("user_id", userId)
@@ -83,7 +86,53 @@ object DocumentApiService {
 
     suspend fun getJob(jobId: String, userId: String): ApiResult<SummaryJobResponse> {
         return try {
-            val response: SummaryJobResponse = client.get("/api/documents/jobs/$jobId/") {
+            val response: SummaryJobResponse = client.get("/api/summarize/jobs/$jobId/") {
+                parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun getReadResult(readId: String, userId: String): ApiResult<DocumentReadResponse> {
+        return try {
+            val response: DocumentReadResponse = client.get("/api/documents/reads/$readId/") {
+                parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun listReadResults(userId: String, limit: Int = 20): ApiResult<DocumentReadListResponse> {
+        return try {
+            val response: DocumentReadListResponse = client.get("/api/documents/reads/") {
+                parameter("user_id", userId)
+                parameter("limit", limit)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun deleteReadResult(readId: String, userId: String): ApiResult<DocumentReadResponse> {
+        return try {
+            val response: DocumentReadResponse = client.delete("/api/documents/reads/$readId/") {
                 parameter("user_id", userId)
             }.body()
             ApiResult.Success(response)
@@ -98,7 +147,7 @@ object DocumentApiService {
 
     suspend fun listJobs(userId: String, limit: Int = 20): ApiResult<SummaryJobListResponse> {
         return try {
-            val response: SummaryJobListResponse = client.get("/api/documents/jobs/") {
+            val response: SummaryJobListResponse = client.get("/api/summarize/jobs/") {
                 parameter("user_id", userId)
                 parameter("limit", limit)
             }.body()

@@ -6,10 +6,10 @@
 
     <string name="upload_title">Upload document</string>
     <string name="upload_document_title">Upload Document</string>
-    <string name="upload_document_desc">Select a PDF or DOCX file. Our AI will analyze and extract the key insights for you instantly.</string>
+    <string name="upload_document_desc">Select a PDF or DOCX file to read its content.</string>
     <string name="upload_choose_file">+  Choose File</string>
-    <string name="upload_analyzing">AI is analyzing...</string>
-    <string name="upload_processing">Processing complex structures</string>
+    <string name="upload_analyzing">Reading document...</string>
+    <string name="upload_processing">Extracting text content</string>
     <string name="upload_eta">Estimated time remaining: 12 seconds</string>
     <string name="tab_upload">Upload</string>
     <string name="tab_history">History</string>
@@ -54,5 +54,6 @@
     <string name="result_action_chat">Chat</string>
     <string name="result_action_flash_card">Flash Card</string>
     <string name="result_action_quiz">Quiz</string>
+    <string name="result_action_summarize">Tom tat</string>
     <string name="result_default_point">No key points available.</string>
 </resources>

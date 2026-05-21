@@ -6,17 +6,24 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentMyDocumentBinding
+import com.example.studyassistant.ui.upload.ResultUploadFragment
+import com.example.studyassistant.utils.SessionManager
 
 class MyDocumentFragment : Fragment() {
 
     private val viewModel: MyDocumentViewModel by viewModels()
     private var _binding: FragmentMyDocumentBinding? = null
     private val binding get() = _binding!!
-    private val myDocumentAdapter = MyDocumentAdapter()
+    private val myDocumentAdapter = MyDocumentAdapter(
+        onItemClick = { item -> openResult(item) },
+        onDeleteClick = { item -> deleteDocument(item) },
+    )
 
 
     override fun onCreateView(
@@ -32,6 +39,7 @@ class MyDocumentFragment : Fragment() {
         setupRecyclerView()
         observeData()
         setupButton()
+        loadDocuments()
     }
 
     private fun setupRecyclerView() {
@@ -45,11 +53,40 @@ class MyDocumentFragment : Fragment() {
         binding.btnUploadMydo.setOnClickListener {
             findNavController().navigate(R.id.uploadFragment)
         }
+        binding.tvViewAll.setOnClickListener {
+            findNavController().navigate(R.id.allDocumentFragment)
+        }
     }
 
     private fun observeData() {
-        viewModel.recentActivities.observe(viewLifecycleOwner) { items ->
-            myDocumentAdapter.submitItems(items)
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            myDocumentAdapter.submitItems(state.documents)
+            if (!state.error.isNullOrBlank()) {
+                Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun loadDocuments() {
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        viewModel.loadRecentDocuments(userId)
+    }
+
+    private fun openResult(item: MyDocumentItem) {
+        findNavController().navigate(
+            R.id.resultUploadFragment,
+            bundleOf(
+                ResultUploadFragment.ARG_FILE_NAME to item.title,
+                ResultUploadFragment.ARG_READ_ID to item.readId,
+                ResultUploadFragment.ARG_WORD_COUNT to item.wordCount,
+            ),
+        )
+    }
+
+    private fun deleteDocument(item: MyDocumentItem) {
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        viewModel.deleteDocument(userId = userId, readId = item.readId) {
+            Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
         }
     }
 
