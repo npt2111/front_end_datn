@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -84,10 +85,17 @@ class AllDocumentFragment : Fragment() {
     }
 
     private fun deleteDocument(item: MyDocumentItem) {
-        val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.deleteDocument(userId = userId, readId = item.readId) {
-            Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
-        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Xoa document?")
+            .setMessage("Ban co chac muon xoa \"${item.title}\" khong?")
+            .setNegativeButton("Khong", null)
+            .setPositiveButton("Xoa") { _, _ ->
+                val userId = SessionManager.getUserId(requireContext()).orEmpty()
+                viewModel.deleteDocument(userId = userId, readId = item.readId) {
+                    Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     override fun onDestroyView() {

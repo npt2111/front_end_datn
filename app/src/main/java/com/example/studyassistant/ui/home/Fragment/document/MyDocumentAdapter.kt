@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.example.studyassistant.R
 import com.example.studyassistant.databinding.ItemMyDocumentBinding
 
 class MyDocumentAdapter(
@@ -12,10 +13,14 @@ class MyDocumentAdapter(
 ) : RecyclerView.Adapter<MyDocumentAdapter.MyDocumentViewHolder>() {
 
     private val items = mutableListOf<MyDocumentItem>()
+    private var expandedReadId: String? = null
 
     fun submitItems(newItems: List<MyDocumentItem>) {
         items.clear()
         items.addAll(newItems)
+        if (expandedReadId !in newItems.map { it.readId }) {
+            expandedReadId = null
+        }
         notifyDataSetChanged()
     }
 
@@ -34,7 +39,7 @@ class MyDocumentAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    class MyDocumentViewHolder(
+    inner class MyDocumentViewHolder(
         private val binding: ItemMyDocumentBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
@@ -42,24 +47,36 @@ class MyDocumentAdapter(
             item: MyDocumentItem,
             onItemClick: (MyDocumentItem) -> Unit,
             onDeleteClick: (MyDocumentItem) -> Unit,
-        ) {
+        ) = with(binding) {
+            val expanded = item.readId == expandedReadId
+
             binding.tvItemTitle.text = item.title
             binding.tvItemTime.text = item.timeAgo
-            binding.actionGroup.visibility = View.GONE
-            binding.cardItem.setOnClickListener {
+            actionGroup.visibility = if (expanded) View.VISIBLE else View.GONE
+            btnMore.setImageResource(
+                if (expanded) R.drawable.ic_plan_close else R.drawable.ic_plan_more_vertical
+            )
+
+            cardItem.setOnClickListener {
                 onItemClick(item)
             }
-            binding.btnMore.setOnClickListener {
-                binding.actionGroup.visibility = if (binding.actionGroup.visibility == View.VISIBLE) {
-                    View.GONE
-                } else {
-                    View.VISIBLE
-                }
+            btnMore.setOnClickListener {
+                val oldExpandedId = expandedReadId
+                expandedReadId = if (expanded) null else item.readId
+                notifyDocumentChanged(oldExpandedId)
+                notifyDocumentChanged(item.readId)
             }
-            binding.btnDeleteDocument.setOnClickListener {
-                binding.actionGroup.visibility = View.GONE
+            btnDeleteDocument.setOnClickListener {
+                expandedReadId = null
+                notifyDocumentChanged(item.readId)
                 onDeleteClick(item)
             }
         }
+    }
+
+    private fun notifyDocumentChanged(readId: String?) {
+        if (readId.isNullOrBlank()) return
+        val index = items.indexOfFirst { it.readId == readId }
+        if (index >= 0) notifyItemChanged(index)
     }
 }

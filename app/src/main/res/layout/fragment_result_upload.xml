@@ -10,7 +10,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
-        android:layout_height="74dp"
+        android:layout_height="56dp"
         android:background="@color/white"
         android:paddingHorizontal="18dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fontbold"
-            android:text="Kết quả"
+            android:text="Tài liệu - Công cụ"
             android:textColor="@color/blue"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -72,8 +72,8 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/fileHeaderCard"
                 android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:background="@drawable/bg_result_file_header"
+                android:layout_height="90dp"
+                android:background="@drawable/bg_quiz_card"
                 android:padding="16dp">
 
                 <ImageView
@@ -81,6 +81,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_result_doc"
+                    app:tint="@color/blue"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -89,11 +90,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:fontFamily="@font/fontbold"
                     android:maxLines="2"
                     android:text="Biology 101: Cellular Processes"
-                    android:textColor="@color/white"
+                    android:textColor="@color/black"
                     android:textSize="18sp"
                     app:layout_constraintStart_toEndOf="@id/imgFileIcon"
                     app:layout_constraintTop_toTopOf="@id/imgFileIcon" />
@@ -108,7 +110,7 @@
                     android:fontFamily="@font/fontbold"
                     android:maxLines="1"
                     android:text="New document"
-                    android:textColor="#CFE0FF"
+                    android:textColor="@color/black"
                     android:textSize="16sp"
                     app:layout_constraintStart_toStartOf="@id/imgFileIcon"
                     app:layout_constraintTop_toBottomOf="@id/tvFileTitle" />
@@ -117,150 +119,316 @@
 
 
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/btnQuiz"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:weightSum="2">
+                android:layout_height="124dp"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/bg_result_feature_quiz"
+               >
 
-                <LinearLayout
-                    android:id="@+id/btnMindMap"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_result_action_outline"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_result_pdf" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="@font/fontbold"
-                        android:text="@string/result_action_mind_map"
-                        android:textColor="@color/result_text_primary"
-                        android:textSize="17sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/btnChat"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_result_action_filled"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
+                <FrameLayout
+                    android:id="@+id/quizIconBg"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_result_feature_icon_blue"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_result_chat" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="@font/fontbold"
-                        android:text="@string/result_action_chat"
-                        android:textColor="#314F87"
-                        android:textSize="17sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:weightSum="2">
-
-                <LinearLayout
-                    android:id="@+id/btnFlashCard"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_result_action_outline"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_result_pdf" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="@font/fontbold"
-                        android:text="@string/result_action_flash_card"
-                        android:textColor="@color/result_text_primary"
-                        android:textSize="17sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/btnQuiz"
-                    android:layout_width="0dp"
-                    android:layout_height="72dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_result_action_filled"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_result_quiz" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:fontFamily="@font/fontbold"
-                        android:text="@string/result_action_quiz"
-                        android:textColor="#314F87"
-                        android:textSize="17sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnSummarize"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_result_action_filled"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_result_sparkle" />
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_quiz"
+                        app:tint="@color/blue" />
+                </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvQuizTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="10dp"
                     android:fontFamily="@font/fontbold"
-                    android:text="Tóm tắt"
-                    android:textColor="#314F87"
-                    android:textSize="17sp" />
+                    android:text="@string/result_action_quiz"
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/quizIconBg" />
+
+                <TextView
+                    android:id="@+id/tvQuizSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="@font/fontregular"
+                    android:text="Kiểm tra độ hiểu biết của bạn"
+                    android:textColor="#DCEAFF"
+                    android:textSize="12sp"
+                    app:layout_constraintStart_toStartOf="@id/tvQuizTitle"
+                    app:layout_constraintTop_toBottomOf="@+id/tvQuizTitle" />
+
+                <ImageView
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:alpha="0.18"
+                    android:gravity="center"
+                    android:src="@drawable/img_quiz"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="132dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/btnFlashCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="7dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_result_feature_small"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:id="@+id/flashIconBg"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_result_feature_icon_blue"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_flashcard"
+                            app:tint="@color/black" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvFlashTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/fontbold"
+                    android:text="Flashcards"
+                        android:textColor="#111827"
+                        android:textSize="15sp"
+                        app:layout_constraintBottom_toTopOf="@id/tvFlashSubtitle"
+                        app:layout_constraintStart_toStartOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tvFlashSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/fontregular"
+                        android:text="Ôn tập thông minh"
+                        android:textColor="#6B7280"
+                        android:textSize="11sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/tvFlashTitle" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/btnMindMap"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="7dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_result_feature_small"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:id="@+id/mindIconBg"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_result_feature_icon_orange"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_mindmap"
+                            app:tint="#C66B1C" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvMindTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/fontbold"
+                        android:text="Mindmap"
+                        android:textColor="#111827"
+                        android:textSize="15sp"
+                        app:layout_constraintBottom_toTopOf="@id/tvMindSubtitle"
+                        app:layout_constraintStart_toStartOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tvMindSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/fontregular"
+                        android:text="Tạo sơ đồ liên kết"
+                        android:textColor="#6B7280"
+                        android:textSize="11sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/tvMindTitle" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/btnChat"
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_result_feature_chat"
+                android:paddingHorizontal="18dp">
+
+                <FrameLayout
+                    android:id="@+id/chatIconBg"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_result_feature_icon_dark"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_result_chat"
+                        app:tint="#7CB7FF" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvChatTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/fontbold"
+                    android:text="AI Chat"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    app:layout_constraintBottom_toTopOf="@id/tvChatSubtitle"
+                    app:layout_constraintEnd_toStartOf="@id/chatArrowBg"
+                    app:layout_constraintStart_toEndOf="@id/chatIconBg"
+                    app:layout_constraintTop_toTopOf="@id/chatIconBg" />
+
+                <TextView
+                    android:id="@+id/tvChatSubtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/fontregular"
+                    android:text="Hỏi đáp cùng AI"
+                    android:textColor="#9FC4F2"
+                    android:textSize="11sp"
+                    app:layout_constraintBottom_toBottomOf="@id/chatIconBg"
+                    app:layout_constraintEnd_toStartOf="@id/chatArrowBg"
+                    app:layout_constraintStart_toEndOf="@id/chatIconBg"
+                    app:layout_constraintTop_toBottomOf="@id/tvChatTitle" />
+
+                <FrameLayout
+                    android:id="@+id/chatArrowBg"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_result_feature_arrow"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:padding="10dp"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_next_chat"
+                        android:gravity="center"
+                      />
+                </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/btnSummarize"
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#3B82F6"
+                android:background="@drawable/bg_result_feature_chat"
+                android:paddingHorizontal="18dp">
+                <FrameLayout
+                    android:id="@+id/summarizeIconBg"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="@dimen/_10dp"
+                    android:background="@drawable/bg_result_summarize_icon"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_summarize"
+                        app:tint="@color/white" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvSummarizeTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/fontbold"
+                    android:text="Summarize"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    app:layout_constraintBottom_toTopOf="@id/tvSummarizeSubtitle"
+                    app:layout_constraintEnd_toStartOf="@id/summarizeArrowBg"
+                    app:layout_constraintStart_toEndOf="@id/summarizeIconBg"
+                    app:layout_constraintTop_toTopOf="@id/summarizeIconBg" />
+
+                <TextView
+                    android:id="@+id/tvSummarizeSubtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/fontregular"
+                    android:text="Tóm tắt tài liệu"
+                    android:textColor="#DCEAFF"
+                    android:textSize="11sp"
+                    app:layout_constraintBottom_toBottomOf="@id/summarizeIconBg"
+                    app:layout_constraintEnd_toStartOf="@id/summarizeArrowBg"
+                    app:layout_constraintStart_toEndOf="@id/summarizeIconBg"
+                    app:layout_constraintTop_toBottomOf="@id/tvSummarizeTitle" />
+
+                <FrameLayout
+                    android:id="@+id/summarizeArrowBg"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_result_summarize_icon"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_next_chat"
+                        android:gravity="center"
+                        />
+                </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </LinearLayout>
     </ScrollView>
 
