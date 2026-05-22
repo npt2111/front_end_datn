@@ -66,6 +66,22 @@
         android:name="com.example.studyassistant.ui.quiz.CreatQuizFragment"
         android:label="Create Quiz" />
     <fragment
+        android:id="@+id/creatFlashCardFragment"
+        android:name="com.example.studyassistant.ui.flashcard.CreatFlashCardFragment"
+        android:label="Create Flash Card" />
+    <fragment
+        android:id="@+id/startFlCardFragment"
+        android:name="com.example.studyassistant.ui.flashcard.start.StartFlCardFragment"
+        android:label="Start Flash Card" />
+    <fragment
+        android:id="@+id/flashCardFragment"
+        android:name="com.example.studyassistant.ui.flashcard.flcard.FlashCardFragment"
+        android:label="Flash Card" />
+    <fragment
+        android:id="@+id/resultFlCardFragment"
+        android:name="com.example.studyassistant.ui.flashcard.resultflcard.ResultFlCardFragment"
+        android:label="Flash Card Result" />
+    <fragment
         android:id="@+id/startQuizFragment"
         android:name="com.example.studyassistant.ui.quiz.previewquiz.StartQuizFragment"
         android:label="Start Quiz" />

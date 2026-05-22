@@ -80,6 +80,7 @@ class AllDocumentFragment : Fragment() {
                 ResultUploadFragment.ARG_FILE_NAME to item.title,
                 ResultUploadFragment.ARG_READ_ID to item.readId,
                 ResultUploadFragment.ARG_WORD_COUNT to item.wordCount,
+                ResultUploadFragment.ARG_CREATED_AT to item.createdAt,
             ),
         )
     }

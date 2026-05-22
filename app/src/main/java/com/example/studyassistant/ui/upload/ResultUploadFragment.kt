@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultUploadBinding
+import com.example.studyassistant.ui.flashcard.CreatFlashCardFragment
 import com.example.studyassistant.ui.quiz.CreatQuizFragment
 import com.example.studyassistant.ui.summarize.SummarizeFragment
 
@@ -20,6 +21,7 @@ class ResultUploadFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
         const val ARG_READ_ID = "arg_read_id"
         const val ARG_WORD_COUNT = "arg_word_count"
+        const val ARG_CREATED_AT = "arg_created_at"
     }
 
     private val viewModel: ResultUploadViewModel by viewModels()
@@ -46,10 +48,12 @@ class ResultUploadFragment : Fragment() {
         val fileName = arguments?.getString(ARG_FILE_NAME)
         val readId = arguments?.getString(ARG_READ_ID)
         val wordCount = arguments?.getInt(ARG_WORD_COUNT) ?: 0
+        val createdAt = arguments?.getString(ARG_CREATED_AT)
         viewModel.setResultData(
             fileName = fileName,
             readResultId = readId,
             wordCount = wordCount,
+            createdAt = createdAt,
         )
     }
 
@@ -65,7 +69,18 @@ class ResultUploadFragment : Fragment() {
             Toast.makeText(requireContext(), "Chat feature is coming soon.", Toast.LENGTH_SHORT).show()
         }
         binding.btnFlashCard.setOnClickListener {
-            Toast.makeText(requireContext(), "Flash Card feature is coming soon.", Toast.LENGTH_SHORT).show()
+            val state = viewModel.state.value
+            if (state?.readResultId.isNullOrBlank()) {
+                Toast.makeText(requireContext(), "Thieu ket qua doc file.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            findNavController().navigate(
+                R.id.creatFlashCardFragment,
+                bundleOf(
+                    CreatFlashCardFragment.ARG_READ_ID to state?.readResultId,
+                    CreatFlashCardFragment.ARG_FILE_NAME to state?.fileName,
+                ),
+            )
         }
         binding.btnQuiz.setOnClickListener {
             val state = viewModel.state.value
@@ -96,18 +111,12 @@ class ResultUploadFragment : Fragment() {
             )
         }
     }
-
     private fun observeState() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             binding.tvFileTitle.text = state.fileName
-            binding.tvNameDocument.text = if (state.wordCount > 0) {
-                "Da doc ${state.wordCount} tu"
-            } else {
-                "Da doc noi dung file"
-            }
+            binding.tvNameDocument.text = state.timeAgo.ifBlank { "New Document" }
         }
     }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

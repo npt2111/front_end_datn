@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/fontbold"
             android:gravity="center"
-            android:text="Quiz Results"
+            android:text="Kết quả Quiz"
             android:textColor="@color/blue"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -62,6 +62,7 @@
                 android:padding="22dp">
 
                 <FrameLayout
+                    android:id="@+id/scoreRing"
                     android:layout_width="130dp"
                     android:layout_height="130dp"
                     android:background="@drawable/bg_result_quiz_score_ring">

@@ -296,7 +296,7 @@
                     android:layout_marginTop="28dp"
                     android:fontFamily="@font/fontbold"
                     android:gravity="center"
-                    android:text="Generating Quiz"
+                    android:text="Đang tạo câu hỏi..."
                     android:textColor="#111827"
                     android:textSize="24sp" />
 
@@ -307,7 +307,7 @@
                     android:layout_marginTop="14dp"
                     android:fontFamily="@font/fontregular"
                     android:gravity="center"
-                    android:text="Our AI is crafting custom questions for you..."
+                    android:text="Chờ trong giây lát..."
                     android:textColor="#6B7280"
                     android:textSize="18sp" />
 

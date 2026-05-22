@@ -16,6 +16,7 @@ data class UploadUiState(
     val progress: Int = 0,
     val readResultId: String? = null,
     val wordCount: Int = 0,
+    val createdAt: String? = null,
     val error: String? = null,
 )
 
@@ -70,6 +71,7 @@ class UploadViewModel : ViewModel() {
                         progress = 100,
                         readResultId = readId,
                         wordCount = readResult.sourceWordCount,
+                        createdAt = readResult.createdAt,
                         error = if (readResult.status == "failed") {
                             readResult.error ?: "Doc file that bai."
                         } else {

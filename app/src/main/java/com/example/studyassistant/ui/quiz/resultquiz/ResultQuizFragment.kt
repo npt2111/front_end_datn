@@ -1,5 +1,7 @@
 package com.example.studyassistant.ui.quiz.resultquiz
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -58,14 +60,15 @@ class ResultQuizFragment : Fragment() {
         val elapsed = arguments?.getInt(ARG_ELAPSED_SECONDS) ?: 0
 
         binding.tvScorePercent.text = "$accuracy%"
-        binding.tvCorrect.text = "$correct / $total CORRECT"
+        binding.tvCorrect.text = "$correct / $total"
         binding.tvAccuracy.text = "$accuracy%"
         binding.tvComplete.text = "${completion.toInt()}%"
         binding.tvTimeSpent.text = formatTime(elapsed)
+        applyScoreRingColor(accuracy)
         binding.tvPraise.text = when {
-            accuracy >= 80 -> "Great job!"
-            accuracy >= 50 -> "Good effort!"
-            else -> "Keep practicing!"
+            accuracy >= 80 -> "Tuyệt vời!"
+            accuracy >= 50 -> "Tốt lắm!"
+            else -> "Ôn tập lại nào"
         }
     }
 
@@ -81,6 +84,20 @@ class ResultQuizFragment : Fragment() {
             val attemptId = arguments?.getString(ARG_ATTEMPT_ID).orEmpty()
             viewModel.deleteAttemptForRetake(userId = userId, attemptId = attemptId)
         }
+    }
+
+    private fun applyScoreRingColor(accuracy: Int) {
+        val ringColor = when {
+            accuracy >= 80 -> Color.parseColor("#10B981")
+            accuracy >= 50 -> Color.parseColor("#075FC4")
+            else -> Color.parseColor("#EF4444")
+        }
+        binding.scoreRing.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.WHITE)
+            setStroke(dp(9), ringColor)
+        }
+        binding.tvScorePercent.setTextColor(ringColor)
     }
 
     private fun observeRetake() {
@@ -121,6 +138,10 @@ class ResultQuizFragment : Fragment() {
         val minutes = seconds / 60
         val remainSeconds = seconds % 60
         return "$minutes:${remainSeconds.toString().padStart(2, '0')}"
+    }
+
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
     }
 
     override fun onDestroyView() {
