@@ -75,6 +75,7 @@ class MyDocumentViewModel : ViewModel() {
             wordCount = sourceWordCount,
             status = status.orEmpty(),
             timeAgo = createdAt.toTimeAgo(),
+            createdAt = createdAt.orEmpty(),
         )
     }
 
@@ -86,10 +87,10 @@ class MyDocumentViewModel : ViewModel() {
             val duration = Duration.between(created, now)
             when {
                 duration.toMinutes() < 1 -> "NOW"
-                duration.toHours() < 1 -> "${duration.toMinutes()}M AGO"
-                duration.toDays() < 1 -> "${duration.toHours()}H AGO"
-                duration.toDays() < 7 -> "${duration.toDays()}D AGO"
-                else -> "${duration.toDays() / 7}W AGO"
+                duration.toHours() < 1 -> "${duration.toMinutes()}m trước"
+                duration.toDays() < 1 -> "${duration.toHours()}h trước"
+                duration.toDays() < 7 -> "${duration.toDays()}d trước"
+                else -> "${duration.toDays() / 7}w trước"
             }
         } catch (_: Exception) {
             ""

@@ -143,6 +143,7 @@ class UploadFragment : Fragment() {
                         ResultUploadFragment.ARG_FILE_NAME to (state.fileName ?: "Document"),
                         ResultUploadFragment.ARG_READ_ID to state.readResultId,
                         ResultUploadFragment.ARG_WORD_COUNT to state.wordCount,
+                        ResultUploadFragment.ARG_CREATED_AT to state.createdAt,
                     ),
                 )
             }

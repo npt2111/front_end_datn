@@ -47,16 +47,16 @@ class StartQuizFragment : Fragment() {
 
         binding.tvTopic.text = fileName
         binding.tvFormat.text = when (quizType) {
-            "true_false" -> "True / False"
-            else -> "Multiple Choice"
+            "true_false" -> "Đúng/Sai"
+            else -> "Nhiều đáp án"
         }
         binding.tvDifficulty.text = when (difficulty) {
-            "easy" -> "Easy"
-            "medium" -> "Medium"
-            "hard" -> "Hard"
-            else -> difficulty.ifBlank { "Hard" }
+            "easy" -> "Dễ"
+            "medium" -> "Trung bình"
+            "hard" -> "Khó"
+            else -> difficulty.ifBlank { "Khó" }
         }
-        binding.tvQuestions.text = "$questionCount Questions"
+        binding.tvQuestions.text = "$questionCount Câu hỏi"
     }
 
     private fun setupActions() {

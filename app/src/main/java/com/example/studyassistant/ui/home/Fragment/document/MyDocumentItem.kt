@@ -6,4 +6,5 @@ data class MyDocumentItem(
     val wordCount: Int,
     val status: String,
     val timeAgo: String,
+    val createdAt: String,
 )

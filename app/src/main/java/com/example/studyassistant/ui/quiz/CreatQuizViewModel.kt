@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 data class CreatQuizUiState(
     val quizType: String = "multiple_choice",
-    val difficulty: String = "hard",
+    val difficulty: String = "medium",
     val questionCount: Int = 10,
     val isGenerating: Boolean = false,
     val quiz: QuizGeneration? = null,

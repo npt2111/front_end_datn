@@ -41,7 +41,7 @@ class CreatQuizFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvDocumentName.text = "Doc: ${arguments?.getString(ARG_FILE_NAME).orEmpty().ifBlank { "Document" }}"
+        binding.tvDocumentName.text = "${arguments?.getString(ARG_FILE_NAME).orEmpty().ifBlank { "Document" }}"
         setupActions()
         observeState()
     }
@@ -87,9 +87,9 @@ class CreatQuizFragment : Fragment() {
             binding.btnStartGenerating.isEnabled = !state.isGenerating
             binding.btnStartGenerating.alpha = if (state.isGenerating) 0.65f else 1f
             binding.btnStartGenerating.text = if (state.isGenerating) {
-                "Generating..."
+                "Đang tạo..."
             } else {
-                "Start Generating"
+                "Tạo Quiz"
             }
 
             if (!state.error.isNullOrBlank()) {
