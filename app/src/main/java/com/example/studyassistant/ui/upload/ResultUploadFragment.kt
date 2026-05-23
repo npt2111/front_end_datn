@@ -12,6 +12,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultUploadBinding
 import com.example.studyassistant.ui.flashcard.CreatFlashCardFragment
+import com.example.studyassistant.ui.mindmap.MindMapFragment
 import com.example.studyassistant.ui.quiz.CreatQuizFragment
 import com.example.studyassistant.ui.summarize.SummarizeFragment
 
@@ -63,7 +64,18 @@ class ResultUploadFragment : Fragment() {
         }
 
         binding.btnMindMap.setOnClickListener {
-            Toast.makeText(requireContext(), "Mind Map feature is coming soon.", Toast.LENGTH_SHORT).show()
+            val state = viewModel.state.value
+            if (state?.readResultId.isNullOrBlank()) {
+                Toast.makeText(requireContext(), "Thieu ket qua doc file.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            findNavController().navigate(
+                R.id.mindMapFragment,
+                bundleOf(
+                    MindMapFragment.ARG_READ_ID to state?.readResultId,
+                    MindMapFragment.ARG_FILE_NAME to state?.fileName,
+                ),
+            )
         }
         binding.btnChat.setOnClickListener {
             Toast.makeText(requireContext(), "Chat feature is coming soon.", Toast.LENGTH_SHORT).show()
@@ -93,20 +105,6 @@ class ResultUploadFragment : Fragment() {
                 bundleOf(
                     CreatQuizFragment.ARG_READ_ID to state?.readResultId,
                     CreatQuizFragment.ARG_FILE_NAME to state?.fileName,
-                ),
-            )
-        }
-        binding.btnSummarize.setOnClickListener {
-            val state = viewModel.state.value
-            if (state?.readResultId.isNullOrBlank()) {
-                Toast.makeText(requireContext(), "Thieu ket qua doc file.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            findNavController().navigate(
-                R.id.summarizeFragment,
-                bundleOf(
-                    SummarizeFragment.ARG_READ_ID to state?.readResultId,
-                    SummarizeFragment.ARG_FILE_NAME to state?.fileName,
                 ),
             )
         }

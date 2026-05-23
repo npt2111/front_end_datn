@@ -109,7 +109,9 @@ class FlashCardFragment : Fragment() {
         binding.btnPrev.isEnabled = state.currentIndex > 0
         binding.btnPrev.alpha = if (state.currentIndex > 0) 1f else 0.45f
         binding.tvNextLabel.text = if (state.currentIndex >= total - 1) "HOÀN THÀNH" else "NEXT"
-        binding.tvNextIcon.text = if (state.currentIndex >= total - 1) "✓" else ">"
+        binding.tvNextIcon.setImageResource(
+            if (state.currentIndex >= total - 1) R.drawable.ic_result_check else R.drawable.ic_next_card,
+        )
         binding.btnNext.isEnabled = !state.isSaving
         binding.btnNext.alpha = if (state.isSaving) 0.55f else 1f
     }
