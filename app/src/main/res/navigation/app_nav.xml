@@ -97,4 +97,8 @@
         android:id="@+id/summarizeFragment"
         android:name="com.example.studyassistant.ui.summarize.SummarizeFragment"
         android:label="Summarize" />
+    <fragment
+        android:id="@+id/mindMapFragment"
+        android:name="com.example.studyassistant.ui.mindmap.MindMapFragment"
+        android:label="Mindmap" />
 </navigation>

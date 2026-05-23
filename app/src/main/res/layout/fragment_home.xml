@@ -12,13 +12,12 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="@drawable/bg_radius_bottom"
-        android:paddingTop="8dp"
-        android:paddingBottom="10dp"
         android:paddingHorizontal="20dp"
-        app:layout_constraintHeight_min="88dp"
-        app:layout_constraintHeight_max="120dp"
-        app:layout_constraintBottom_toTopOf="@id/guideTop"
+        android:paddingTop="0dp"
+        android:paddingBottom="10dp"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="90dp"
+        app:layout_constraintHeight_min="80dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -30,10 +29,10 @@
             android:scaleType="centerInside"
             android:src="@drawable/ic_user"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintHeight_percent="0.52" />
+            app:layout_constraintHeight_percent="0.52"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <LinearLayout
             android:id="@+id/layoutName"
@@ -51,24 +50,14 @@
                 android:id="@+id/tvName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/fontbold"
+                android:maxLines="1"
                 android:text="Nguyen Phi Thuan"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_18sp"
-                android:maxLines="1"
-                android:ellipsize="end"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvLevel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/fontregular"
-                android:text="Level 1 Expert"
-                android:textColor="@color/white"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textSize="@dimen/_12sp" />
         </LinearLayout>
 
         <ImageView
@@ -79,10 +68,10 @@
             android:scaleType="centerInside"
             android:src="@drawable/ic_bell"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintHeight_percent="0.42" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_percent="0.42"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -91,7 +80,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.14" />
+        app:layout_constraintGuide_percent="0.12" />
 
     <FrameLayout
         android:id="@+id/frameLayoutHome"
@@ -236,5 +225,15 @@
 
 
     </LinearLayout>
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
