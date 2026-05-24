@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="8dp">
+
+    <FrameLayout
+        android:id="@+id/aiAvatar"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="@drawable/bg_chat_avatar_ai"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvAssistantMessage">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_result_sparkle"
+            app:tint="#5B667A" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvAssistantMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="70dp"
+        android:background="@drawable/bg_chat_assistant_bubble"
+        android:fontFamily="@font/fontregular"
+        android:lineSpacingExtra="4dp"
+        android:textColor="#1F2937"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/aiAvatar"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Xin chao, minh la StudyBuddy AI." />
+
+    <TextView
+        android:id="@+id/tvAssistantTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="22dp"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/fontregular"
+        android:textColor="#9AA6BA"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="@id/tvAssistantMessage"
+        app:layout_constraintTop_toBottomOf="@id/tvAssistantMessage"
+        tools:text="Vua xong" />
+
+    <TextView
+        android:id="@+id/tvUserMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="70dp"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/bg_chat_user_bubble"
+        android:fontFamily="@font/fontregular"
+        android:lineSpacingExtra="4dp"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Giai thich giup minh phan nay?" />
+
+    <FrameLayout
+        android:id="@+id/userAvatar"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@drawable/bg_circle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvUserMessage">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_user" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvUserTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/fontregular"
+        android:textColor="#9AA6BA"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="@id/tvUserMessage"
+        app:layout_constraintTop_toBottomOf="@id/tvUserMessage"
+        tools:text="10:02" />
+
+    <LinearLayout
+        android:id="@+id/typingGroup"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="190dp"
+        android:background="@drawable/bg_chat_typing_bubble"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/aiAvatar"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/dotOne"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="•"
+            android:textColor="#B6C0CF"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/dotTwo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:text="•"
+            android:textColor="#B6C0CF"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/dotThree"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:text="•"
+            android:textColor="#B6C0CF"
+            android:textSize="28sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

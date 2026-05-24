@@ -39,4 +39,14 @@
         <item name="android:textColorHint">#B8BECC</item>
         <item name="android:textSize">18sp</item>
     </style>
+
+    <style name="StatsDayLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:fontFamily">@font/fontbold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#9AA6B8</item>
+        <item name="android:textSize">12sp</item>
+    </style>
 </resources>
