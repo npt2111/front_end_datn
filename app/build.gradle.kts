@@ -67,5 +67,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
     implementation("com.kizitonwose.calendar:view:2.6.0")
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

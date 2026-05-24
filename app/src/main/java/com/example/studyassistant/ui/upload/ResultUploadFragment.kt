@@ -11,10 +11,11 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultUploadBinding
+import com.example.studyassistant.ui.chat.chatdoc.ChatDocumentFragment
 import com.example.studyassistant.ui.flashcard.CreatFlashCardFragment
 import com.example.studyassistant.ui.mindmap.MindMapFragment
 import com.example.studyassistant.ui.quiz.CreatQuizFragment
-import com.example.studyassistant.ui.summarize.SummarizeFragment
+
 
 class ResultUploadFragment : Fragment() {
 
@@ -78,7 +79,18 @@ class ResultUploadFragment : Fragment() {
             )
         }
         binding.btnChat.setOnClickListener {
-            Toast.makeText(requireContext(), "Chat feature is coming soon.", Toast.LENGTH_SHORT).show()
+            val state = viewModel.state.value
+            if (state?.readResultId.isNullOrBlank()) {
+                Toast.makeText(requireContext(), "Thieu ket qua doc file.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            findNavController().navigate(
+                R.id.chatDocumentFragment,
+                bundleOf(
+                    ChatDocumentFragment.ARG_READ_ID to state?.readResultId,
+                    ChatDocumentFragment.ARG_FILE_NAME to state?.fileName,
+                ),
+            )
         }
         binding.btnFlashCard.setOnClickListener {
             val state = viewModel.state.value

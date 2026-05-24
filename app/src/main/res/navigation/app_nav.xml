@@ -101,4 +101,8 @@
         android:id="@+id/mindMapFragment"
         android:name="com.example.studyassistant.ui.mindmap.MindMapFragment"
         android:label="Mindmap" />
+    <fragment
+        android:id="@+id/chatDocumentFragment"
+        android:name="com.example.studyassistant.ui.chat.chatdoc.ChatDocumentFragment"
+        android:label="Document Chat" />
 </navigation>

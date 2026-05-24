@@ -20,6 +20,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
+import com.example.studyassistant.api.AnalyticsApiService
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.databinding.FragmentHomeBinding
 import com.example.studyassistant.ui.home.Fragment.document.MyDocumentFragment
@@ -61,7 +62,16 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.loadProfile(SessionManager.getUserId(requireContext()).orEmpty())
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        viewModel.loadProfile(userId)
+        checkInToday(userId)
+    }
+
+    private fun checkInToday(userId: String) {
+        if (userId.isBlank()) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { AnalyticsApiService.checkIn(userId) }
+        }
     }
 
     private fun bindCachedProfile() {
