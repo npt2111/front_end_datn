@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyassistant.api.DocumentApiService
 import com.example.studyassistant.data.ApiResult
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 data class UploadUiState(
@@ -23,6 +25,7 @@ data class UploadUiState(
 class UploadViewModel : ViewModel() {
     private val _state = MutableLiveData(UploadUiState())
     val state: LiveData<UploadUiState> = _state
+    private var progressJob: Job? = null
 
     fun uploadDocument(
         userId: String,
@@ -43,9 +46,10 @@ class UploadViewModel : ViewModel() {
             _state.value = UploadUiState(
                 isUploading = true,
                 fileName = fileName,
-                status = "queued",
-                progress = 0,
+                status = "uploading",
+                progress = 5,
             )
+            startReadingProgress(fileName)
 
             when (
                 val result = DocumentApiService.uploadDocument(
@@ -56,6 +60,7 @@ class UploadViewModel : ViewModel() {
                 )
             ) {
                 is ApiResult.Success -> {
+                    progressJob?.cancel()
                     val readResult = result.data.readResult
                     val readId = readResult?.readId
                     if (readId.isNullOrBlank()) {
@@ -80,9 +85,42 @@ class UploadViewModel : ViewModel() {
                     )
                 }
                 is ApiResult.Error -> {
+                    progressJob?.cancel()
                     _state.value = UploadUiState(error = result.message)
                 }
             }
         }
+    }
+
+    private fun startReadingProgress(fileName: String) {
+        progressJob?.cancel()
+        progressJob = viewModelScope.launch {
+            val stages = listOf(
+                12 to "uploading",
+                24 to "processing",
+                38 to "processing",
+                52 to "processing",
+                65 to "processing",
+                78 to "processing",
+                88 to "processing",
+                94 to "processing",
+            )
+
+            for ((progress, status) in stages) {
+                delay(450)
+                val current = _state.value ?: return@launch
+                if (!current.isUploading) return@launch
+                _state.value = current.copy(
+                    fileName = fileName,
+                    status = status,
+                    progress = progress,
+                )
+            }
+        }
+    }
+
+    override fun onCleared() {
+        progressJob?.cancel()
+        super.onCleared()
     }
 }

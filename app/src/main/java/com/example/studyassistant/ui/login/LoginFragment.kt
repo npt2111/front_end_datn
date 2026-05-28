@@ -9,10 +9,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
+import com.example.studyassistant.api.AuthApiService
+import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.databinding.FragmentLoginBinding
 import com.example.studyassistant.utils.SessionManager
+import com.google.firebase.messaging.FirebaseMessaging
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class LoginFragment : Fragment() {
 
@@ -34,10 +42,27 @@ class LoginFragment : Fragment() {
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        navigateIfRemembered()
         setButton()
         setListen()
         setupPasswordToggle()
         observeState()
+    }
+
+    private fun navigateIfRemembered() {
+        val cachedUser = SessionManager.getCachedUserProfile(requireContext())
+        val userId = cachedUser?.userId
+        if (SessionManager.isRemembered(requireContext()) && !userId.isNullOrBlank()) {
+            hasHandledLogin = true
+            syncFcmToken(userId)
+            findNavController().navigate(
+                R.id.homeFragment,
+                null,
+                NavOptions.Builder()
+                    .setPopUpTo(R.id.loginFragment, true)
+                    .build()
+            )
+        }
     }
 
     private fun setListen() {
@@ -85,7 +110,12 @@ class LoginFragment : Fragment() {
             val userId = state.user?.userId
             if (!userId.isNullOrBlank() && !hasHandledLogin) {
                 hasHandledLogin = true
-                SessionManager.saveUserProfile(requireContext(), state.user)
+                SessionManager.saveUserProfile(
+                    requireContext(),
+                    state.user,
+                    remember = binding.checkboxRemember.isChecked
+                )
+                syncFcmToken(userId)
                 val isNewlyRegistered = SessionManager.consumePendingNewUserEmail(
                     requireContext(),
                     binding.edtEmail.text.toString()
@@ -99,6 +129,20 @@ class LoginFragment : Fragment() {
                     findNavController().navigate(R.id.homeFragment)
                 }
             }
+        }
+    }
+
+    private fun syncFcmToken(userId: String) {
+        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+            if (token.isNullOrBlank()) return@addOnSuccessListener
+            CoroutineScope(Dispatchers.IO).launch {
+                when (val result = AuthApiService.registerFcmToken(userId, token)) {
+                    is ApiResult.Success -> Log.d("FCM_TOKEN", "FCM token synced")
+                    is ApiResult.Error -> Log.e("FCM_TOKEN", "Sync failed: ${result.code} ${result.message}")
+                }
+            }
+        }.addOnFailureListener { error ->
+            Log.e("FCM_TOKEN", "Get token failed", error)
         }
     }
 

@@ -112,14 +112,17 @@ class UploadFragment : Fragment() {
             binding.tvPercent.text = "$safeProgress%"
 
             binding.tvAnalyzing.text = when ((state.status ?: "").lowercase()) {
-                "processing" -> "Dang doc file..."
-                "done" -> "Doc file hoan tat"
-                "failed" -> "Doc file that bai"
+                "uploading" -> "Dang tai file..."
+                "processing" -> "Dang doc tai lieu..."
+                "done" -> "Doc tai lieu hoan tat"
+                "failed" -> "Doc tai lieu that bai"
                 else -> getString(R.string.upload_analyzing)
             }
 
             binding.tvProcessing.text = when {
                 !state.error.isNullOrBlank() -> state.error
+                state.status.equals("uploading", ignoreCase = true) -> "Dang gui file len he thong"
+                state.status.equals("processing", ignoreCase = true) -> "Dang trich xuat va phan tich noi dung"
                 !state.fileName.isNullOrBlank() -> "File: ${state.fileName}"
                 else -> getString(R.string.upload_processing)
             }

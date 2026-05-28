@@ -6,6 +6,7 @@ import com.example.studyassistant.data.AvatarUploadResponse
 import com.example.studyassistant.data.AuthResponse
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.data.ChangePasswordRequest
+import com.example.studyassistant.data.FcmTokenRequest
 import com.example.studyassistant.data.LoginRequest
 import com.example.studyassistant.data.RefreshTokenRequest
 import com.example.studyassistant.data.RegisterRequest
@@ -201,6 +202,12 @@ object AuthApiService {
             ApiResult.Error(null, e.message ?: "Network error")
         }
     }
+
+    suspend fun registerFcmToken(
+        userId: String,
+        token: String
+    ): ApiResult<SimpleMessageResponse> =
+        post("/api/planner/fcm-token/", FcmTokenRequest(userId = userId, token = token))
 
     private fun JsonElement.firstReadableText(): String? {
         return when (this) {

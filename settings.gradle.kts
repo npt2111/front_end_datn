@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "StudyAssistant"
+rootProject.name = "Lumio Study"
 include(":app")

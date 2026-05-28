@@ -98,6 +98,13 @@ data class SimpleMessageResponse(
 )
 
 @Serializable
+data class FcmTokenRequest(
+    @SerialName("id_user") val userId: String,
+    val token: String,
+    @SerialName("device_type") val deviceType: String = "android"
+)
+
+@Serializable
 data class AuthTokens(
     val access: String? = null,
     val refresh: String? = null
