@@ -1,9 +1,8 @@
 <resources>
-    <string name="app_name">StudyAssistant</string>
+    <string name="app_name">Lumio Study</string>
     <string name="level_1_expert">LEVEL 1 EXPERT</string>
     <string name="recent_activity">Recent Activity</string>
     <string name="view_all">View All</string>
-
     <string name="upload_title">Upload document</string>
     <string name="upload_document_title">Upload Document</string>
     <string name="upload_document_desc">Select a PDF or DOCX file to read its content.</string>
