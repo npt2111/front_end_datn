@@ -54,6 +54,12 @@ class MyDocumentFragment : Fragment() {
         binding.btnUploadMydo.setOnClickListener {
             findNavController().navigate(R.id.uploadFragment)
         }
+        binding.btnQuizAll.setOnClickListener {
+            findNavController().navigate(R.id.allQuizFragment)
+        }
+        binding.btnFlCardAll.setOnClickListener {
+            findNavController().navigate(R.id.allFlCardFragment)
+        }
         binding.tvViewAll.setOnClickListener {
             findNavController().navigate(R.id.allDocumentFragment)
         }

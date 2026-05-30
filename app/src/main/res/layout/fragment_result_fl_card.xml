@@ -213,16 +213,36 @@
             android:textColor="@color/white"
             android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/btnRetake"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_result_quiz_retake"
-            android:fontFamily="@font/fontbold"
-            android:gravity="center"
-            android:text="Học lại"
-            android:textColor="@color/blue"
-            android:textSize="18sp" />
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/btnQRShare"
+                android:layout_width="0dp"
+                android:layout_weight="0.5"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_result_quiz_retake"
+                android:fontFamily="@font/fontbold"
+                android:gravity="center"
+                android:text="Chia sẻ quiz"
+                android:textColor="@color/success_green"
+                android:textSize="18sp" />
+            <TextView
+                android:id="@+id/btnRetake"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="@dimen/_10dp"
+                android:layout_weight="0.5"
+                android:background="@drawable/bg_result_quiz_retake"
+                android:fontFamily="@font/fontbold"
+                android:gravity="center"
+                android:text="Học lại"
+                android:textColor="@color/priority_high"
+                android:textSize="18sp" />
+        </LinearLayout>
+
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

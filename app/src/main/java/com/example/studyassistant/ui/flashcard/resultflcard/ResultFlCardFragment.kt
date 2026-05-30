@@ -11,6 +11,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultFlCardBinding
 import com.example.studyassistant.ui.flashcard.start.StartFlCardFragment
+import com.example.studyassistant.ui.share.flcard.QrFlCardFragment
 
 class ResultFlCardFragment : Fragment() {
 
@@ -73,6 +74,15 @@ class ResultFlCardFragment : Fragment() {
                 NavOptions.Builder()
                     .setPopUpTo(R.id.resultFlCardFragment, true)
                     .build(),
+            )
+        }
+        binding.btnQRShare.setOnClickListener {
+            findNavController().navigate(
+                R.id.qrFlCardFragment,
+                bundleOf(
+                    QrFlCardFragment.ARG_FLASHCARD_ID to arguments?.getString(ARG_FLASHCARD_ID).orEmpty(),
+                    QrFlCardFragment.ARG_FILE_NAME to arguments?.getString(ARG_FILE_NAME).orEmpty(),
+                ),
             )
         }
     }

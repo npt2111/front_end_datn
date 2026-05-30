@@ -4,7 +4,10 @@ import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.FinishAttemptRequest
 import com.example.studyassistant.data.QuizAttemptResponse
 import com.example.studyassistant.data.QuizGenerateRequest
+import com.example.studyassistant.data.QuizListResponse
 import com.example.studyassistant.data.QuizResponse
+import com.example.studyassistant.data.QuizShareRequest
+import com.example.studyassistant.data.QuizShareResponse
 import com.example.studyassistant.data.StartAttemptRequest
 import com.example.studyassistant.data.SubmitAnswerRequest
 import io.ktor.client.request.get
@@ -83,6 +86,22 @@ object QuizApiService {
         }
     }
 
+    suspend fun listQuizzes(userId: String, limit: Int = 50): ApiResult<QuizListResponse> {
+        return try {
+            val response: QuizListResponse = client.get("/api/quiz/items/") {
+                parameter("user_id", userId)
+                parameter("limit", limit)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
     suspend fun startAttempt(request: StartAttemptRequest): ApiResult<QuizAttemptResponse> {
         return try {
             val response: QuizAttemptResponse = client.post("/api/quiz/attempts/start/") {
@@ -132,6 +151,64 @@ object QuizApiService {
         return try {
             val response: QuizAttemptResponse = client.delete("/api/quiz/attempts/$attemptId/") {
                 parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun deleteQuiz(quizId: String, userId: String): ApiResult<QuizResponse> {
+        return try {
+            val response: QuizResponse = client.delete("/api/quiz/items/$quizId/") {
+                parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun createQuizShare(quizId: String, userId: String): ApiResult<QuizShareResponse> {
+        return try {
+            val response: QuizShareResponse = client.post("/api/quiz/items/$quizId/share/") {
+                setBody(QuizShareRequest(userId = userId))
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun getSharedQuiz(shareCode: String): ApiResult<QuizShareResponse> {
+        return try {
+            val response: QuizShareResponse = client.get("/api/quiz/share/$shareCode/").body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun saveSharedQuiz(shareCode: String, userId: String): ApiResult<QuizShareResponse> {
+        return try {
+            val response: QuizShareResponse = client.post("/api/quiz/share/$shareCode/save/") {
+                setBody(QuizShareRequest(userId = userId))
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

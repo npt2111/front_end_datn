@@ -164,13 +164,13 @@
             android:foregroundGravity="center">
 
             <ImageView
-                android:id="@+id/tvNewBottom"
+                android:id="@+id/tvCheckQR"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_circle_blue_white"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_add_white" />
+                android:src="@drawable/ic_qr" />
         </FrameLayout>
 
         <LinearLayout
