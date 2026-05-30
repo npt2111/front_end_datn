@@ -4,8 +4,11 @@ import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.FinishFlashCardAttemptRequest
 import com.example.studyassistant.data.FlashCardAttemptResponse
 import com.example.studyassistant.data.FlashCardGenerateRequest
+import com.example.studyassistant.data.FlashCardListResponse
 import com.example.studyassistant.data.FlashCardProgressRequest
 import com.example.studyassistant.data.FlashCardResponse
+import com.example.studyassistant.data.FlashCardShareRequest
+import com.example.studyassistant.data.FlashCardShareResponse
 import com.example.studyassistant.data.StartFlashCardAttemptRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -15,6 +18,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -71,6 +75,67 @@ object FlashCardApiService {
         return try {
             val response: FlashCardResponse = client.get("/api/flashcards/items/$flashcardId/") {
                 parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun listFlashCards(userId: String, limit: Int = 50): ApiResult<FlashCardListResponse> {
+        return try {
+            val response: FlashCardListResponse = client.get("/api/flashcards/items/") {
+                parameter("user_id", userId)
+                parameter("limit", limit)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun deleteFlashCard(flashcardId: String, userId: String): ApiResult<FlashCardResponse> {
+        return try {
+            val response: FlashCardResponse = client.delete("/api/flashcards/items/$flashcardId/") {
+                parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun createFlashCardShare(flashcardId: String, userId: String): ApiResult<FlashCardShareResponse> {
+        return try {
+            val response: FlashCardShareResponse = client.post("/api/flashcards/items/$flashcardId/share/") {
+                setBody(FlashCardShareRequest(userId = userId))
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun saveSharedFlashCard(shareCode: String, userId: String): ApiResult<FlashCardShareResponse> {
+        return try {
+            val response: FlashCardShareResponse = client.post("/api/flashcards/share/$shareCode/save/") {
+                setBody(FlashCardShareRequest(userId = userId))
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

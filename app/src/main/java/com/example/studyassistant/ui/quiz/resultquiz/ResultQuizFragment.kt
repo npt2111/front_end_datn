@@ -15,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultQuizBinding
 import com.example.studyassistant.ui.quiz.previewquiz.StartQuizFragment
+import com.example.studyassistant.ui.share.quiz.QrShareFragment
 import com.example.studyassistant.utils.SessionManager
 
 class ResultQuizFragment : Fragment() {
@@ -82,7 +83,20 @@ class ResultQuizFragment : Fragment() {
         binding.btnRetakeQuiz.setOnClickListener {
             val userId = SessionManager.getUserId(requireContext()).orEmpty()
             val attemptId = arguments?.getString(ARG_ATTEMPT_ID).orEmpty()
-            viewModel.deleteAttemptForRetake(userId = userId, attemptId = attemptId)
+            if (attemptId.isBlank()) {
+                openStartQuiz()
+            } else {
+                viewModel.deleteAttemptForRetake(userId = userId, attemptId = attemptId)
+            }
+        }
+        binding.btnQRShare.setOnClickListener {
+            findNavController().navigate(
+                R.id.qrShareFragment,
+                bundleOf(
+                    QrShareFragment.ARG_QUIZ_ID to arguments?.getString(ARG_QUIZ_ID).orEmpty(),
+                    QrShareFragment.ARG_FILE_NAME to arguments?.getString(ARG_FILE_NAME).orEmpty(),
+                ),
+            )
         }
     }
 
@@ -111,19 +125,7 @@ class ResultQuizFragment : Fragment() {
                 RetakeState.Deleted -> {
                     binding.btnRetakeQuiz.isEnabled = true
                     binding.btnRetakeQuiz.alpha = 1f
-                    findNavController().navigate(
-                        R.id.startQuizFragment,
-                        bundleOf(
-                            StartQuizFragment.ARG_QUIZ_ID to arguments?.getString(ARG_QUIZ_ID).orEmpty(),
-                            StartQuizFragment.ARG_FILE_NAME to arguments?.getString(ARG_FILE_NAME).orEmpty(),
-                            StartQuizFragment.ARG_QUIZ_TYPE to arguments?.getString(ARG_QUIZ_TYPE).orEmpty(),
-                            StartQuizFragment.ARG_DIFFICULTY to arguments?.getString(ARG_DIFFICULTY).orEmpty(),
-                            StartQuizFragment.ARG_QUESTION_COUNT to (arguments?.getInt(ARG_QUESTION_COUNT) ?: 0),
-                        ),
-                        NavOptions.Builder()
-                            .setPopUpTo(R.id.resultQuizFragment, true)
-                            .build(),
-                    )
+                    openStartQuiz()
                 }
                 is RetakeState.Error -> {
                     binding.btnRetakeQuiz.isEnabled = true
@@ -132,6 +134,22 @@ class ResultQuizFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun openStartQuiz() {
+        findNavController().navigate(
+            R.id.startQuizFragment,
+            bundleOf(
+                StartQuizFragment.ARG_QUIZ_ID to arguments?.getString(ARG_QUIZ_ID).orEmpty(),
+                StartQuizFragment.ARG_FILE_NAME to arguments?.getString(ARG_FILE_NAME).orEmpty(),
+                StartQuizFragment.ARG_QUIZ_TYPE to arguments?.getString(ARG_QUIZ_TYPE).orEmpty(),
+                StartQuizFragment.ARG_DIFFICULTY to arguments?.getString(ARG_DIFFICULTY).orEmpty(),
+                StartQuizFragment.ARG_QUESTION_COUNT to (arguments?.getInt(ARG_QUESTION_COUNT) ?: 0),
+            ),
+            NavOptions.Builder()
+                .setPopUpTo(R.id.resultQuizFragment, true)
+                .build(),
+        )
     }
 
     private fun formatTime(seconds: Int): String {

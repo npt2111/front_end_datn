@@ -23,6 +23,9 @@ data class FlashCardGeneration(
     val status: String? = null,
     val cards: List<GeneratedFlashCard> = emptyList(),
     val error: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    @SerialName("latest_attempt") val latestAttempt: FlashCardAttempt? = null,
 ) {
     val flashcardId: String?
         get() = id ?: idFlashcardRaw
@@ -41,6 +44,11 @@ data class FlashCardResponse(
     val message: String? = null,
     val flashcard: FlashCardGeneration? = null,
     val error: JsonElement? = null,
+)
+
+@Serializable
+data class FlashCardListResponse(
+    val flashcards: List<FlashCardGeneration> = emptyList(),
 )
 
 @Serializable
@@ -84,5 +92,21 @@ data class FinishFlashCardAttemptRequest(
 data class FlashCardAttemptResponse(
     val message: String? = null,
     val attempt: FlashCardAttempt? = null,
+    val error: JsonElement? = null,
+)
+
+@Serializable
+data class FlashCardShareRequest(
+    @SerialName("user_id") val userId: String,
+)
+
+@Serializable
+data class FlashCardShareResponse(
+    val message: String? = null,
+    @SerialName("share_code") val shareCode: String? = null,
+    @SerialName("share_url") val shareUrl: String? = null,
+    val saved: Boolean = false,
+    val owner: Boolean = false,
+    val flashcard: FlashCardGeneration? = null,
     val error: JsonElement? = null,
 )

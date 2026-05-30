@@ -62,6 +62,14 @@
         android:name="com.example.studyassistant.ui.home.alldocument.AllDocumentFragment"
         android:label="All Document" />
     <fragment
+        android:id="@+id/allQuizFragment"
+        android:name="com.example.studyassistant.ui.quiz.allquiz.AllQuizFragment"
+        android:label="All Quiz" />
+    <fragment
+        android:id="@+id/allFlCardFragment"
+        android:name="com.example.studyassistant.ui.flashcard.allflcard.AllFlCardFragment"
+        android:label="All Flash Card" />
+    <fragment
         android:id="@+id/creatQuizFragment"
         android:name="com.example.studyassistant.ui.quiz.CreatQuizFragment"
         android:label="Create Quiz" />
@@ -93,6 +101,18 @@
         android:id="@+id/resultQuizFragment"
         android:name="com.example.studyassistant.ui.quiz.resultquiz.ResultQuizFragment"
         android:label="Quiz Result" />
+    <fragment
+        android:id="@+id/qrShareFragment"
+        android:name="com.example.studyassistant.ui.share.quiz.QrShareFragment"
+        android:label="Share Quiz" />
+    <fragment
+        android:id="@+id/qrFlCardFragment"
+        android:name="com.example.studyassistant.ui.share.flcard.QrFlCardFragment"
+        android:label="Share Flash Card" />
+    <fragment
+        android:id="@+id/checkQrFragment"
+        android:name="com.example.studyassistant.ui.checkqr.CheckQrFragment"
+        android:label="Check QR" />
     <fragment
         android:id="@+id/summarizeFragment"
         android:name="com.example.studyassistant.ui.summarize.SummarizeFragment"

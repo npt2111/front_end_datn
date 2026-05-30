@@ -32,6 +32,9 @@ data class QuizGeneration(
     val status: String? = null,
     val questions: List<QuizQuestion> = emptyList(),
     val error: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    @SerialName("latest_attempt") val latestAttempt: QuizAttempt? = null,
 ) {
     val quizId: String?
         get() = id ?: idQuizRaw
@@ -51,6 +54,11 @@ data class QuizResponse(
     val message: String? = null,
     val quiz: QuizGeneration? = null,
     val error: JsonElement? = null,
+)
+
+@Serializable
+data class QuizListResponse(
+    val quizzes: List<QuizGeneration> = emptyList(),
 )
 
 @Serializable
@@ -105,5 +113,21 @@ data class QuizAttemptResponse(
     val message: String? = null,
     val attempt: QuizAttempt? = null,
     val answer: QuizAttemptAnswer? = null,
+    val error: JsonElement? = null,
+)
+
+@Serializable
+data class QuizShareRequest(
+    @SerialName("user_id") val userId: String,
+)
+
+@Serializable
+data class QuizShareResponse(
+    val message: String? = null,
+    @SerialName("share_code") val shareCode: String? = null,
+    @SerialName("share_url") val shareUrl: String? = null,
+    val saved: Boolean = false,
+    val owner: Boolean = false,
+    val quiz: QuizGeneration? = null,
     val error: JsonElement? = null,
 )

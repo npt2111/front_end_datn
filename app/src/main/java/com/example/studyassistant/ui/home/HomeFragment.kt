@@ -231,6 +231,9 @@ class HomeFragment : Fragment() {
         binding.btnProfile.setOnClickListener {
             findNavController().navigate(R.id.profileFragment)
         }
+        binding.tvCheckQR.setOnClickListener {
+            findNavController().navigate(R.id.checkQrFragment)
+        }
     }
 
     private fun replaceFragment(fragment: Fragment) {
