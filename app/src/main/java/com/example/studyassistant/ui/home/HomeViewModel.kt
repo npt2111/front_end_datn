@@ -18,6 +18,7 @@ import com.example.studyassistant.data.StatsOverview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import java.time.LocalDate
 
 data class HomeUiState(
     val isLoading: Boolean = false,
@@ -32,8 +33,12 @@ data class HomeUiState(
 class HomeViewModel : ViewModel() {
     private val _state = MutableLiveData(HomeUiState())
     val state: LiveData<HomeUiState> = _state
+    private var loadedUserId: String? = null
+    private var hasLoadedData = false
+    private var checkedInUserId: String? = null
+    private var checkedInDate: String? = null
 
-    fun loadHomeData(userId: String) {
+    fun loadHomeData(userId: String, forceRefresh: Boolean = false) {
         if (_state.value?.isLoading == true) return
 
         if (userId.isBlank()) {
@@ -41,8 +46,12 @@ class HomeViewModel : ViewModel() {
             return
         }
 
+        val current = _state.value ?: HomeUiState()
+        val alreadyLoaded = loadedUserId == userId && hasLoadedData
+        if (!forceRefresh && alreadyLoaded) return
+
         viewModelScope.launch {
-            _state.value = (_state.value ?: HomeUiState()).copy(isLoading = true, error = null)
+            _state.value = current.copy(isLoading = true, error = null)
 
             supervisorScope {
                 val profileDeferred = async { AuthApiService.getUserProfile(userId) }
@@ -51,33 +60,47 @@ class HomeViewModel : ViewModel() {
                 val flashCardsDeferred = async { FlashCardApiService.listFlashCards(userId = userId, limit = 3) }
                 val statsDeferred = async { AnalyticsApiService.getOverview(userId) }
 
-                when (val result = profileDeferred.await()) {
-                    is ApiResult.Success -> updateState { copy(user = result.data, error = null) }
-                    is ApiResult.Error -> updateState { copy(error = result.message) }
-                }
-
+                val profileResult = profileDeferred.await()
                 val documentsResult = documentsDeferred.await()
                 val quizzesResult = quizzesDeferred.await()
                 val flashCardsResult = flashCardsDeferred.await()
                 val statsResult = statsDeferred.await()
 
-                updateState {
-                    copy(
-                        isLoading = false,
-                        recentDocuments = documentsResult.successOrNull()?.readResults ?: recentDocuments,
-                        recentQuizzes = quizzesResult.successOrNull()?.quizzes ?: recentQuizzes,
-                        recentFlashCards = flashCardsResult.successOrNull()?.flashcards ?: recentFlashCards,
-                        stats = statsResult.successOrNull()?.stats ?: stats,
-                        error = listOfNotNull(
-                            documentsResult.errorMessageOrNull(),
-                            quizzesResult.errorMessageOrNull(),
-                            flashCardsResult.errorMessageOrNull(),
-                            statsResult.errorMessageOrNull(),
-                            error,
-                        ).firstOrNull(),
-                    )
-                }
+                loadedUserId = userId
+                hasLoadedData = listOf(
+                    profileResult.successOrNull(),
+                    documentsResult.successOrNull(),
+                    quizzesResult.successOrNull(),
+                    flashCardsResult.successOrNull(),
+                    statsResult.successOrNull(),
+                ).any { it != null }
+                _state.value = (_state.value ?: HomeUiState()).copy(
+                    isLoading = false,
+                    user = profileResult.successOrNull() ?: _state.value?.user,
+                    recentDocuments = documentsResult.successOrNull()?.readResults ?: _state.value?.recentDocuments ?: emptyList(),
+                    recentQuizzes = quizzesResult.successOrNull()?.quizzes ?: _state.value?.recentQuizzes ?: emptyList(),
+                    recentFlashCards = flashCardsResult.successOrNull()?.flashcards ?: _state.value?.recentFlashCards ?: emptyList(),
+                    stats = statsResult.successOrNull()?.stats ?: _state.value?.stats,
+                    error = listOfNotNull(
+                        profileResult.errorMessageOrNull(),
+                        documentsResult.errorMessageOrNull(),
+                        quizzesResult.errorMessageOrNull(),
+                        flashCardsResult.errorMessageOrNull(),
+                        statsResult.errorMessageOrNull(),
+                    ).firstOrNull(),
+                )
             }
+        }
+    }
+
+    fun checkInToday(userId: String) {
+        if (userId.isBlank()) return
+        val today = LocalDate.now().toString()
+        if (checkedInUserId == userId && checkedInDate == today) return
+        checkedInUserId = userId
+        checkedInDate = today
+        viewModelScope.launch {
+            runCatching { AnalyticsApiService.checkIn(userId) }
         }
     }
 
@@ -100,10 +123,6 @@ class HomeViewModel : ViewModel() {
                 }
             }
         }
-    }
-
-    private fun updateState(transform: HomeUiState.() -> HomeUiState) {
-        _state.value = (_state.value ?: HomeUiState()).transform()
     }
 
     private fun <T> ApiResult<T>.successOrNull(): T? {

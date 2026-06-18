@@ -10,7 +10,7 @@
         android:id="@+id/cardItem"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_boxloginregis"
+        android:background="@drawable/bg_itemdoc"
         android:minHeight="80dp"
         android:paddingStart="18dp"
         android:paddingEnd="18dp"
@@ -24,6 +24,7 @@
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_success_badge_soft"
+            android:backgroundTint="#E1E2EC"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -58,30 +59,20 @@
                 android:textSize="16sp" />
 
             <TextView
-                android:id="@+id/tvType"
+                android:id="@+id/tvItemTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:fontFamily="@font/fontregular"
-                android:maxLines="1"
-                android:text="Cellular Biology"
-                android:textColor="@color/item_text_secondary"
-                android:textSize="12sp" />
+                android:fontFamily="@font/fontbold"
+                android:text="2H AGO"
+                android:textColor="@color/item_text_time"
+                android:textSize="11sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/btnMore"
+                app:layout_constraintStart_toEndOf="@+id/leftContent"
+                app:layout_constraintTop_toTopOf="parent" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvItemTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/fontbold"
-            android:text="2H AGO"
-            android:textColor="@color/item_text_time"
-            android:textSize="11sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/btnMore"
-            app:layout_constraintStart_toEndOf="@+id/leftContent"
-            app:layout_constraintTop_toTopOf="parent" />
+
 
         <LinearLayout
             android:id="@+id/actionGroup"

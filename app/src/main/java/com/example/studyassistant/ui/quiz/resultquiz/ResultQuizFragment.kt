@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
@@ -41,7 +41,7 @@ class ResultQuizFragment : Fragment() {
 
     private var _binding: FragmentResultQuizBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ResultQuizViewModel by viewModels()
+    private val viewModel: ResultQuizViewModel by activityViewModels()
     private val resultJson = Json {
         ignoreUnknownKeys = true
     }

@@ -1,5 +1,6 @@
 package com.example.studyassistant.ui.profile
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
@@ -23,11 +24,16 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
+    companion object {
+        private var cachedAvatarUrl: String? = null
+        private var cachedAvatarBitmap: Bitmap? = null
+    }
 
-    private val viewModel: ProfileViewModel by viewModels()
+    private val viewModel: ProfileViewModel by activityViewModels()
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private var lastAvatarUrl: String? = null
+    private var lastShownError: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,12 +48,19 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         bindActions()
         observeState()
-        SessionManager.getCachedUserProfile(requireContext())?.let(::bindProfile)
+        seedCachedProfile()
     }
 
     override fun onResume() {
         super.onResume()
+        seedCachedProfile()
         viewModel.loadProfile(SessionManager.getUserId(requireContext()).orEmpty())
+    }
+
+    private fun seedCachedProfile() {
+        val cached = SessionManager.getCachedUserProfile(requireContext())
+        viewModel.seedCachedUser(cached)
+        cached?.let(::bindProfile)
     }
 
     private fun bindActions() {
@@ -81,7 +94,8 @@ class ProfileFragment : Fragment() {
     private fun observeState() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             state.user?.let(::bindProfile)
-            state.error?.let {
+            state.error?.takeIf { it != lastShownError }?.let {
+                lastShownError = it
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
             }
         }
@@ -105,6 +119,12 @@ class ProfileFragment : Fragment() {
             binding.imgProfileAvatar.setColorFilter(android.graphics.Color.rgb(69, 80, 102))
             return
         }
+        if (avatarUrl == cachedAvatarUrl && cachedAvatarBitmap != null) {
+            lastAvatarUrl = avatarUrl
+            setAvatarBitmap(cachedAvatarBitmap!!)
+            return
+        }
+        if (avatarUrl == lastAvatarUrl) return
         lastAvatarUrl = avatarUrl
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -117,17 +137,23 @@ class ProfileFragment : Fragment() {
                 }
                 val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 if (bitmap != null && _binding != null) {
-                    binding.imgProfileAvatar.clearColorFilter()
-                    binding.imgProfileAvatar.imageTintList = null
-                    binding.imgProfileAvatar.setPadding(0, 0, 0, 0)
-                    binding.imgProfileAvatar.clipToOutline = true
-                    binding.imgProfileAvatar.scaleType = ImageView.ScaleType.CENTER_CROP
-                    binding.imgProfileAvatar.setImageBitmap(bitmap)
+                    cachedAvatarUrl = avatarUrl
+                    cachedAvatarBitmap = bitmap
+                    setAvatarBitmap(bitmap)
                 }
             } catch (_: Exception) {
                 lastAvatarUrl = null
             }
         }
+    }
+
+    private fun setAvatarBitmap(bitmap: Bitmap) {
+        binding.imgProfileAvatar.clearColorFilter()
+        binding.imgProfileAvatar.imageTintList = null
+        binding.imgProfileAvatar.setPadding(0, 0, 0, 0)
+        binding.imgProfileAvatar.clipToOutline = true
+        binding.imgProfileAvatar.scaleType = ImageView.ScaleType.CENTER_CROP
+        binding.imgProfileAvatar.setImageBitmap(bitmap)
     }
 
     private fun dp(value: Int): Int {

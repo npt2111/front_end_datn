@@ -9,7 +9,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentCreatFlashCardBinding
@@ -22,7 +22,7 @@ class CreatFlashCardFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
     }
 
-    private val viewModel: CreatFlashCardViewModel by viewModels()
+    private val viewModel: CreatFlashCardViewModel by activityViewModels()
     private var _binding: FragmentCreatFlashCardBinding? = null
     private val binding get() = _binding!!
     private var handledFlashcardId: String? = null

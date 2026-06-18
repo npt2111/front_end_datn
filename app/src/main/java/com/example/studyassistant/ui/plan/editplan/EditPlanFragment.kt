@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -17,6 +18,7 @@ import com.example.studyassistant.api.PlanApiService
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.UpdatePlanTaskRequest
 import com.example.studyassistant.databinding.FragmentEditPlanBinding
+import com.example.studyassistant.ui.plan.PlanViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
@@ -26,6 +28,7 @@ import java.util.Locale
 
 class EditPlanFragment : Fragment() {
 
+    private val planViewModel: PlanViewModel by activityViewModels()
     private var _binding: FragmentEditPlanBinding? = null
     private val binding get() = _binding!!
 
@@ -165,6 +168,7 @@ class EditPlanFragment : Fragment() {
             when (result) {
                 is ApiResult.Success -> {
                     toast(result.data.message ?: "Đã cập nhật nhiệm vụ.")
+                    planViewModel.invalidateCache()
                     findNavController().popBackStack()
                 }
                 is ApiResult.Error -> toast(result.message)

@@ -18,23 +18,39 @@ data class StatsUiState(
 class StatsViewModel : ViewModel() {
     private val _state = MutableLiveData(StatsUiState())
     val state: LiveData<StatsUiState> = _state
+    private var loadedUserId: String? = null
+    private var hasLoadedData = false
 
-    fun loadStats(userId: String) {
-        if (_state.value?.stats != null) return
-
+    fun loadStats(userId: String, forceRefresh: Boolean = false) {
         if (userId.isBlank()) {
-            _state.value = StatsUiState(error = "Bạn cần đăng nhập để xem thống kê.")
+            _state.value = (_state.value ?: StatsUiState()).copy(
+                isLoading = false,
+                error = "Bạn cần đăng nhập để xem thống kê."
+            )
             return
         }
 
-        _state.value = _state.value?.copy(isLoading = true, error = null) ?: StatsUiState(isLoading = true)
+        val current = _state.value ?: StatsUiState()
+        val alreadyLoaded = loadedUserId == userId && hasLoadedData
+        if (!forceRefresh && (current.isLoading || alreadyLoaded)) return
+
+        _state.value = current.copy(isLoading = true, error = null)
         viewModelScope.launch {
             when (val result = AnalyticsApiService.getOverview(userId)) {
                 is ApiResult.Success -> {
-                    _state.value = StatsUiState(stats = result.data.stats)
+                    loadedUserId = userId
+                    hasLoadedData = result.data.stats != null
+                    _state.value = (_state.value ?: StatsUiState()).copy(
+                        isLoading = false,
+                        stats = result.data.stats ?: _state.value?.stats,
+                        error = null
+                    )
                 }
                 is ApiResult.Error -> {
-                    _state.value = StatsUiState(error = result.message)
+                    _state.value = (_state.value ?: StatsUiState()).copy(
+                        isLoading = false,
+                        error = result.message
+                    )
                 }
             }
         }

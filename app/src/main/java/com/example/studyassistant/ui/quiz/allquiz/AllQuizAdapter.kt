@@ -52,7 +52,6 @@ class AllQuizAdapter(
             val expanded = item.quizId == expandedQuizId
 
             tvItemTitle.text = item.title
-            tvType.text = item.typeLabel
             tvItemTime.text = item.timeLabel
             imgDone.setImageResource(R.drawable.ic_quiz)
 

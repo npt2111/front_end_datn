@@ -5,9 +5,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyassistant.api.AnalyticsApiService
+import com.example.studyassistant.api.AuthApiService
 import com.example.studyassistant.api.DocumentApiService
 import com.example.studyassistant.api.PlanApiService
 import com.example.studyassistant.data.ApiResult
+import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.data.DocumentReadResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -19,6 +21,7 @@ import java.time.ZoneOffset
 
 data class MyDocumentUiState(
     val isLoading: Boolean = false,
+    val user: AuthUser? = null,
     val documents: List<MyDocumentItem> = emptyList(),
     val streakDays: Int = 0,
     val todayTaskCount: Int = 0,
@@ -29,6 +32,67 @@ class MyDocumentViewModel : ViewModel() {
 
     private val _state = MutableLiveData(MyDocumentUiState())
     val state: LiveData<MyDocumentUiState> = _state
+    private var loadedUserId: String? = null
+    private var loadedTaskDate: String? = null
+    private var hasLoadedData = false
+
+    fun seedCachedUser(user: AuthUser?) {
+        if (user == null || _state.value?.user != null) return
+        _state.value = (_state.value ?: MyDocumentUiState()).copy(user = user)
+    }
+
+    fun loadMyDocumentData(userId: String, forceRefresh: Boolean = false) {
+        if (userId.isBlank()) {
+            _state.value = MyDocumentUiState(error = "Thieu user id.")
+            return
+        }
+
+        val today = LocalDate.now().toString()
+        val current = _state.value ?: MyDocumentUiState()
+        val alreadyLoaded = loadedUserId == userId && loadedTaskDate == today && hasLoadedData
+        if (!forceRefresh && (current.isLoading || alreadyLoaded)) return
+
+        viewModelScope.launch {
+            _state.value = (_state.value ?: MyDocumentUiState()).copy(isLoading = true, error = null)
+            supervisorScope {
+                val profileDeferred = async { AuthApiService.getUserProfile(userId) }
+                val documentsDeferred = async { DocumentApiService.listReadResults(userId = userId, limit = 3) }
+                val statsDeferred = async { AnalyticsApiService.getOverview(userId) }
+                val tasksDeferred = async { PlanApiService.listTasks(userId, today) }
+
+                val profileResult = profileDeferred.await()
+                val documentsResult = documentsDeferred.await()
+                val statsResult = statsDeferred.await()
+                val tasksResult = tasksDeferred.await()
+
+                loadedUserId = userId
+                loadedTaskDate = today
+                hasLoadedData = listOf(
+                    profileResult.successOrNull(),
+                    documentsResult.successOrNull(),
+                    statsResult.successOrNull(),
+                    tasksResult.successOrNull(),
+                ).any { it != null }
+                _state.value = (_state.value ?: MyDocumentUiState()).copy(
+                    isLoading = false,
+                    user = profileResult.successOrNull() ?: _state.value?.user,
+                    documents = documentsResult.successOrNull()
+                        ?.readResults
+                        ?.mapNotNull { it.toItem() }
+                        ?: _state.value?.documents
+                        ?: emptyList(),
+                    streakDays = statsResult.successOrNull()?.stats?.streakDays ?: _state.value?.streakDays ?: 0,
+                    todayTaskCount = tasksResult.successOrNull()?.tasks?.size ?: _state.value?.todayTaskCount ?: 0,
+                    error = listOfNotNull(
+                        profileResult.errorMessageOrNull(),
+                        documentsResult.errorMessageOrNull(),
+                        statsResult.errorMessageOrNull(),
+                        tasksResult.errorMessageOrNull(),
+                    ).firstOrNull(),
+                )
+            }
+        }
+    }
 
     fun loadRecentDocuments(userId: String) {
         if (userId.isBlank()) {

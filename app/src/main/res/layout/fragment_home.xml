@@ -10,27 +10,23 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/bg_radius_bottom"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="10dp"
+        android:layout_height="65dp"
+        android:background="@drawable/bg_home_brand_topbar"
+        android:backgroundTint="@color/white"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_max="90dp"
-        app:layout_constraintHeight_min="80dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/imgAvt"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="@drawable/bg_circle"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_user"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logonobg"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintHeight_percent="0.52"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -38,8 +34,8 @@
             android:id="@+id/layoutName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="18dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="@id/imgAvt"
             app:layout_constraintEnd_toStartOf="@id/imgBell"
@@ -53,32 +49,60 @@
                 android:ellipsize="end"
                 android:fontFamily="@font/fontbold"
                 android:maxLines="1"
-                android:text="Nguyen Phi Thuan"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_18sp"
+                android:text="Lumio Study"
+                android:textColor="#111827"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHomeSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/fontbold"
+                android:letterSpacing="0.08"
+                android:maxLines="1"
+                android:text="HỌC TẬP THÔNG MINH CÙNG AI"
+                android:textColor="#0058BE"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <ImageView
+        <FrameLayout
             android:id="@+id/imgBell"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="@drawable/bg_arround"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_bell"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:background="@drawable/bg_home_notification_circle"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHeight_percent="0.42"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imgBellIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="Thông báo"
+                android:src="@drawable/ic_bell"
+                app:tint="#4B5563" />
+
+            <View
+                android:id="@+id/viewNotificationDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="15dp"
+                android:layout_marginEnd="17dp"
+                android:background="@drawable/bg_home_notification_dot" />
+
+        </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
     <FrameLayout
         android:id="@+id/frameLayoutHome"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="10dp"
         app:layout_constraintBottom_toTopOf="@id/bottomBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -118,7 +142,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fontbold"
-                android:text="Home"
+                android:text="Trang chủ"
                 android:textColor="@color/text_blue"
                 android:textSize="@dimen/_10dp" />
         </LinearLayout>
@@ -143,7 +167,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fontbold"
-                android:text="Plan"
+                android:text="Lịch trình"
                 android:textColor="@color/colortextbar"
                 android:textSize="@dimen/_10dp" />
         </LinearLayout>
@@ -184,7 +208,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fontbold"
-                android:text="Stats"
+                android:text="Thống kê"
                 android:textColor="@color/colortextbar"
                 android:textSize="@dimen/_10dp" />
         </LinearLayout>
@@ -209,7 +233,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fontbold"
-                android:text="Profile"
+                android:text="Hồ sơ"
                 android:textColor="@color/colortextbar"
                 android:textSize="@dimen/_10dp" />
         </LinearLayout>

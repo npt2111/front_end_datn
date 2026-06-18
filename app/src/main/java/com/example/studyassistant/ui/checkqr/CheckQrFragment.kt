@@ -12,7 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentCheckQrBinding
@@ -28,7 +28,7 @@ import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 
 class CheckQrFragment : Fragment() {
-    private val viewModel: CheckQrViewModel by viewModels()
+    private val viewModel: CheckQrViewModel by activityViewModels()
     private var _binding: FragmentCheckQrBinding? = null
     private val binding get() = _binding!!
     private var lastError: String? = null

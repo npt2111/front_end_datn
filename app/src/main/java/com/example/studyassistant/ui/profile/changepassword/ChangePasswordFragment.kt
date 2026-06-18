@@ -12,7 +12,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentChangePasswordBinding
@@ -20,7 +20,7 @@ import com.example.studyassistant.utils.SessionManager
 
 
 class ChangePasswordFragment : Fragment() {
-    private val viewModel: ChangePasswordViewModel by viewModels()
+    private val viewModel: ChangePasswordViewModel by activityViewModels()
     private var _binding: FragmentChangePasswordBinding? = null
     private val binding get() = _binding!!
     private var hasHandledSuccess = false

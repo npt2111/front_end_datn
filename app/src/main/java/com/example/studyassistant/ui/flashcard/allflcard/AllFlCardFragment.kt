@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
@@ -18,7 +18,7 @@ import com.example.studyassistant.utils.SessionManager
 
 
 class AllFlCardFragment : Fragment() {
-    private val viewModel: AllFlCardViewModel by viewModels()
+    private val viewModel: AllFlCardViewModel by activityViewModels()
     private var _binding: FragmentAllFlCardBinding? = null
     private val binding get() = _binding!!
 

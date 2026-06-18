@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentResultUploadBinding
@@ -26,7 +26,7 @@ class ResultUploadFragment : Fragment() {
         const val ARG_CREATED_AT = "arg_created_at"
     }
 
-    private val viewModel: ResultUploadViewModel by viewModels()
+    private val viewModel: ResultUploadViewModel by activityViewModels()
     private var _binding: FragmentResultUploadBinding? = null
     private val binding get() = _binding!!
 

@@ -10,7 +10,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentUploadBinding
@@ -18,7 +18,7 @@ import com.example.studyassistant.utils.SessionManager
 
 class UploadFragment : Fragment() {
 
-    private val viewModel: UploadViewModel by viewModels()
+    private val viewModel: UploadViewModel by activityViewModels()
     private var _binding: FragmentUploadBinding? = null
     private val binding get() = _binding!!
 

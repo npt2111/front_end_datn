@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingVertical="1dp">
+    android:paddingVertical="6dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/cardItem"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_boxloginregis"
-        android:backgroundTint="#EFF6FF"
-        android:minHeight="60dp"
+        android:background="@drawable/bg_itemdoc"
+        android:minHeight="80dp"
         android:paddingStart="18dp"
-        android:paddingTop="16dp"
         android:paddingEnd="18dp"
-        android:paddingBottom="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,17 +21,18 @@
 
         <FrameLayout
             android:id="@+id/statusBadge"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="@drawable/bg_success_badge_soft"
+            android:backgroundTint="#E1E2EC"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/imgDone"
-                android:layout_width="20dp"
-                android:layout_height="24dp"
+                android:layout_width="25dp"
+                android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_result_doc" />
         </FrameLayout>
@@ -43,16 +42,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
-            android:layout_marginEnd="12dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="@id/statusBadge"
-            app:layout_constraintEnd_toStartOf="@id/actionGroup"
             app:layout_constraintStart_toEndOf="@id/statusBadge"
             app:layout_constraintTop_toTopOf="@id/statusBadge">
 
             <TextView
                 android:id="@+id/tvItemTitle"
-                android:layout_width="match_parent"
+                android:layout_width="130dp"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="@font/fontbold"
@@ -60,16 +57,22 @@
                 android:text="Quiz Completed"
                 android:textColor="@color/item_text_primary"
                 android:textSize="16sp" />
+
             <TextView
                 android:id="@+id/tvItemTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:fontFamily="@font/fontbold"
-                android:text="2h trước"
+                android:text="2H AGO"
                 android:textColor="@color/item_text_time"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/btnMore"
+                app:layout_constraintStart_toEndOf="@+id/leftContent"
+                app:layout_constraintTop_toTopOf="parent" />
         </LinearLayout>
+
+
 
         <LinearLayout
             android:id="@+id/actionGroup"
