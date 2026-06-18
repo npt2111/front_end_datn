@@ -18,22 +18,49 @@ data class ProfileUiState(
 class ProfileViewModel : ViewModel() {
     private val _state = MutableLiveData(ProfileUiState())
     val state: LiveData<ProfileUiState> = _state
+    private var loadedUserId: String? = null
+    private var hasLoadedData = false
 
-    fun loadProfile(userId: String) {
+    fun seedCachedUser(user: AuthUser?) {
+        val cachedUserId = user?.userId
+        if (user == null || cachedUserId.isNullOrBlank()) return
+        loadedUserId = cachedUserId
+        _state.value = (_state.value ?: ProfileUiState()).copy(
+            user = user,
+            error = null
+        )
+    }
+
+    fun loadProfile(userId: String, forceRefresh: Boolean = false) {
         if (userId.isBlank()) {
-            _state.value = ProfileUiState(error = "Khong tim thay id_user")
+            _state.value = (_state.value ?: ProfileUiState()).copy(
+                isLoading = false,
+                error = "Không tìm thấy id_user"
+            )
             return
         }
 
+        val current = _state.value ?: ProfileUiState()
+        val alreadyLoaded = loadedUserId == userId && hasLoadedData
+        if (!forceRefresh && (current.isLoading || alreadyLoaded)) return
+
         viewModelScope.launch {
-            _state.value = _state.value?.copy(isLoading = true, error = null)
-                ?: ProfileUiState(isLoading = true)
+            _state.value = current.copy(isLoading = true, error = null)
             when (val result = AuthApiService.getUserProfile(userId)) {
                 is ApiResult.Success -> {
-                    _state.value = ProfileUiState(user = result.data)
+                    loadedUserId = userId
+                    hasLoadedData = true
+                    _state.value = (_state.value ?: ProfileUiState()).copy(
+                        isLoading = false,
+                        user = result.data,
+                        error = null
+                    )
                 }
                 is ApiResult.Error -> {
-                    _state.value = _state.value?.copy(isLoading = false, error = result.message)
+                    _state.value = (_state.value ?: ProfileUiState()).copy(
+                        isLoading = false,
+                        error = result.message
+                    )
                 }
             }
         }

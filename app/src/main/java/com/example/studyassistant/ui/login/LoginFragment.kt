@@ -1,6 +1,6 @@
 package com.example.studyassistant.ui.login
 
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 class LoginFragment : Fragment() {
 
 
-    private val viewModel: LoginViewModel by viewModels()
+    private val viewModel: LoginViewModel by activityViewModels()
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
     private var isPasswordVisible = false

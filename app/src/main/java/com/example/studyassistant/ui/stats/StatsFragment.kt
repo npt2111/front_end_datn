@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.data.ActivityChartPoint
@@ -29,7 +29,7 @@ import java.util.Locale
 import kotlin.math.max
 
 class StatsFragment : Fragment() {
-    private val viewModel: StatsViewModel by viewModels()
+    private val viewModel: StatsViewModel by activityViewModels()
     private var _binding: FragmentStatsBinding? = null
     private val binding get() = _binding!!
     private var lastShownError: String? = null
@@ -46,8 +46,8 @@ class StatsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupButton()
-        viewModel.loadStats(SessionManager.getUserId(requireContext()).orEmpty())
         observeStats()
+        viewModel.loadStats(SessionManager.getUserId(requireContext()).orEmpty())
     }
 
     private fun setupButton() {

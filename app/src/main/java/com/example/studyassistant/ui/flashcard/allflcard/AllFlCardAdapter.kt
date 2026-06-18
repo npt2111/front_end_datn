@@ -52,7 +52,6 @@ class AllFlCardAdapter(
             val expanded = item.flashcardId == expandedFlashcardId
 
             tvItemTitle.text = item.title
-            tvType.text = item.typeLabel
             tvItemTime.text = item.timeLabel
             imgDone.setImageResource(R.drawable.ic_flashcard)
 

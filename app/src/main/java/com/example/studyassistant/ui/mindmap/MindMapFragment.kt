@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.databinding.FragmentMindMapBinding
 import com.example.studyassistant.utils.SessionManager
@@ -22,7 +22,7 @@ class MindMapFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
     }
 
-    private val viewModel: MindMapViewModel by viewModels()
+    private val viewModel: MindMapViewModel by activityViewModels()
     private var _binding: FragmentMindMapBinding? = null
     private val binding get() = _binding!!
 

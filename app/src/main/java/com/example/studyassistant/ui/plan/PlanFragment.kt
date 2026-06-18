@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -34,6 +35,7 @@ import kotlinx.coroutines.launch
 
 class PlanFragment : Fragment() {
 
+    private val viewModel: PlanViewModel by activityViewModels()
     private var _binding: FragmentPlanBinding? = null
     private val binding get() = _binding!!
     private val today = LocalDate.now()
@@ -56,6 +58,7 @@ class PlanFragment : Fragment() {
         setButton()
         setupTaskList()
         setupCalendarPanel()
+        observeTasks()
         loadTasks()
     }
 
@@ -202,14 +205,15 @@ class PlanFragment : Fragment() {
             return
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            when (val result = PlanApiService.listTasks(userId, selectedDate.toString())) {
-                is ApiResult.Success -> renderTasks(result.data.tasks)
-                is ApiResult.Error -> {
-                    renderTasks(emptyList())
-                    toast(result.message)
-                }
+        viewModel.loadTasks(userId, selectedDate.toString())
+    }
+
+    private fun observeTasks() {
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            if (state.taskDate == selectedDate.toString()) {
+                renderTasks(state.tasks)
             }
+            state.error?.let(::toast)
         }
     }
 
@@ -218,7 +222,10 @@ class PlanFragment : Fragment() {
         val newStatus = if (task.status.equals("done", ignoreCase = true)) "pending" else "done"
         viewLifecycleOwner.lifecycleScope.launch {
             when (val result = PlanApiService.updateTaskStatus(taskId, newStatus)) {
-                is ApiResult.Success -> loadTasks()
+                is ApiResult.Success -> {
+                    viewModel.invalidateCache()
+                    loadTasks()
+                }
                 is ApiResult.Error -> toast(result.message)
             }
         }
@@ -255,6 +262,7 @@ class PlanFragment : Fragment() {
             when (val result = PlanApiService.deleteTask(taskId)) {
                 is ApiResult.Success -> {
                     toast(result.data.message ?: "Đã xóa nhiệm vụ.")
+                    viewModel.invalidateCache()
                     loadTasks()
                 }
                 is ApiResult.Error -> toast(result.message)

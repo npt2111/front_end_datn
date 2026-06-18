@@ -12,7 +12,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.BuildConfig
 import com.example.studyassistant.databinding.FragmentQrShareBinding
@@ -29,7 +29,7 @@ class QrFlCardFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
     }
 
-    private val viewModel: QrFlCardViewModel by viewModels()
+    private val viewModel: QrFlCardViewModel by activityViewModels()
     private var _binding: FragmentQrShareBinding? = null
     private val binding get() = _binding!!
     private var qrBitmap: Bitmap? = null

@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.databinding.FragmentChatDocumentBinding
@@ -21,7 +21,7 @@ class ChatDocumentFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
     }
 
-    private val viewModel: ChatDocumentViewModel by viewModels()
+    private val viewModel: ChatDocumentViewModel by activityViewModels()
     private var _binding: FragmentChatDocumentBinding? = null
     private val binding get() = _binding!!
     private val adapter = ChatDocumentAdapter()

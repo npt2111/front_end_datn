@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -28,6 +29,7 @@ import java.util.Locale
 
 class AddPlanFragment : Fragment() {
 
+    private val planViewModel: PlanViewModel by activityViewModels()
     private var _binding: FragmentAddPlanBinding? = null
     private val binding get() = _binding!!
 
@@ -156,6 +158,7 @@ class AddPlanFragment : Fragment() {
             when (result) {
                 is ApiResult.Success -> {
                     toast(result.data.message ?: "Đã thêm nhiệm vụ.")
+                    planViewModel.invalidateCache()
                     findNavController().popBackStack()
                 }
                 is ApiResult.Error -> toast(result.message)

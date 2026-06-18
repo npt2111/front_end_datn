@@ -9,7 +9,7 @@ import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentCreatQuizBinding
@@ -23,7 +23,7 @@ class CreatQuizFragment : Fragment() {
         const val ARG_FILE_NAME = "arg_file_name"
     }
 
-    private val viewModel: CreatQuizViewModel by viewModels()
+    private val viewModel: CreatQuizViewModel by activityViewModels()
     private var _binding: FragmentCreatQuizBinding? = null
     private val binding get() = _binding!!
 

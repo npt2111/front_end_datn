@@ -19,7 +19,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 
 
 class EditProfileFragment : Fragment() {
-    private val viewModel: EditProfileViewModel by viewModels()
+    private val viewModel: EditProfileViewModel by activityViewModels()
     private var _binding: FragmentEditProfileBinding? = null
     private val binding get() = _binding!!
     private var isNewUser = false

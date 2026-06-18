@@ -1,6 +1,6 @@
 package com.example.studyassistant.ui.quiz.allquiz
 
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -17,7 +17,7 @@ import com.example.studyassistant.ui.quiz.resultquiz.ResultQuizFragment
 import com.example.studyassistant.utils.SessionManager
 
 class AllQuizFragment : Fragment() {
-    private val viewModel: AllQuizViewModel by viewModels()
+    private val viewModel: AllQuizViewModel by activityViewModels()
     private var _binding: FragmentAllQuizBinding? = null
     private val binding get() = _binding!!
 

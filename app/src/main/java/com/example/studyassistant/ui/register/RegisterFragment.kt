@@ -1,6 +1,6 @@
 package com.example.studyassistant.ui.register
 
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -14,7 +14,7 @@ import com.example.studyassistant.utils.SessionManager
 class RegisterFragment : Fragment() {
 
 
-    private val viewModel: RegisterViewModel by viewModels()
+    private val viewModel: RegisterViewModel by activityViewModels()
     private var _binding: FragmentRegisterBinding? = null
     private val binding get() = _binding!!
 
