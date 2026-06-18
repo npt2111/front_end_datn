@@ -71,6 +71,23 @@ data class QuizAttemptAnswer(
 )
 
 @Serializable
+data class LearningRecommendation(
+    val type: String = "",
+    val title: String = "",
+    val message: String = "",
+)
+
+@Serializable
+data class WrongQuestionInsight(
+    @SerialName("question_index") val questionIndex: Int = 0,
+    @SerialName("question_number") val questionNumber: Int = 0,
+    val question: String = "",
+    @SerialName("selected_answer") val selectedAnswer: String = "",
+    @SerialName("correct_answer") val correctAnswer: String = "",
+    val explanation: String = "",
+)
+
+@Serializable
 data class QuizAttempt(
     val id: String? = null,
     @SerialName("id_attempt") val idAttemptRaw: String? = null,
@@ -113,6 +130,9 @@ data class QuizAttemptResponse(
     val message: String? = null,
     val attempt: QuizAttempt? = null,
     val answer: QuizAttemptAnswer? = null,
+    val recommendations: List<LearningRecommendation> = emptyList(),
+    @SerialName("wrong_questions") val wrongQuestions: List<WrongQuestionInsight> = emptyList(),
+    @SerialName("accuracy_percent") val accuracyPercent: Double = 0.0,
     val error: JsonElement? = null,
 )
 

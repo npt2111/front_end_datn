@@ -2,8 +2,12 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/app_nav"
-    app:startDestination="@+id/loginFragment"
+    app:startDestination="@+id/splashFragment"
     >
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.example.studyassistant.ui.splash.SplashFragment"
+        android:label="Splash" />
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.studyassistant.ui.login.LoginFragment"

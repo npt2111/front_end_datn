@@ -1,20 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/colorbg"
-    android:paddingBottom="10dp"
+    android:fillViewport="true"
     tools:context=".ui.home.Fragment.document.MyDocumentFragment">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnChatMyDo"
         android:layout_width="150dp"
-        android:layout_height="60dp"
+        android:layout_height="140dp"
         android:layout_marginStart="16dp"
-        android:background="@drawable/bg_boxloginregis"
+        android:background="@drawable/bg_btnfunct"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,14 +27,14 @@
 
         <ImageView
             android:id="@+id/imgChatIcon"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="21dp"
+            android:layout_marginTop="21dp"
             android:background="@drawable/bg_circle"
             android:backgroundTint="@color/icon_circle_bg"
-            android:padding="10dp"
+            android:padding="15dp"
             android:src="@drawable/ic_chat"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -37,28 +42,41 @@
             android:id="@+id/tvChatLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
             android:ellipsize="end"
             android:fontFamily="@font/fontbold"
             android:maxLines="1"
             android:text="Chat"
             android:textColor="#1E1F24"
-            android:textSize="@dimen/_14sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgChatIcon"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:textSize="15sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/imgChatIcon" />
+
+        <TextView
+            android:id="@+id/tvChatLabel2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontregular"
+            android:maxLines="1"
+            android:text="Giải đáp thắc mắc"
+            android:textColor="#1E1F24"
+            android:textSize="9sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvChatLabel" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnQuizAll"
         android:layout_width="150dp"
-        android:layout_height="60dp"
+        android:layout_height="140dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_boxloginregis"
+        android:background="@drawable/bg_btnfunct"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
@@ -66,55 +84,69 @@
 
         <ImageView
             android:id="@+id/imgQuiz"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="21dp"
+            android:layout_marginTop="21dp"
             android:background="@drawable/bg_circle"
-            android:backgroundTint="@color/icon_circle_bg"
-            android:padding="10dp"
+            android:backgroundTint="#ECFDF5"
+            android:padding="15dp"
             android:src="@drawable/ic_quiz"
-            app:tint="@color/blue"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:tint="#059669"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/blue" />
 
         <TextView
             android:id="@+id/tvQuiz"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
             android:ellipsize="end"
             android:fontFamily="@font/fontbold"
             android:maxLines="1"
             android:text="Quiz"
             android:textColor="#1E1F24"
-            android:textSize="@dimen/_14sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgQuiz"
-            app:layout_constraintTop_toTopOf="parent" />
-
+            android:textSize="15sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/imgQuiz" />
+        <TextView
+            android:id="@+id/tvLabel4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontregular"
+            android:maxLines="1"
+            android:text="Thử thách kiến thức"
+            android:textColor="#1E1F24"
+            android:textSize="9sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvQuiz" />
     </androidx.constraintlayout.widget.ConstraintLayout>
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnUploadMydo"
         android:layout_width="150dp"
-        android:layout_height="60dp"
+        android:layout_height="140dp"
         android:layout_marginEnd="16dp"
-        android:background="@drawable/bg_boxloginregis"
+        android:background="@drawable/bg_btnfunct"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/imgUploadIcon"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="21dp"
+            android:layout_marginTop="21dp"
             android:background="@drawable/bg_circle"
-            android:backgroundTint="@color/icon_circle_bg"
-            android:padding="10dp"
+            android:backgroundTint="#FFFBEB"
+            android:padding="15dp"
             android:src="@drawable/ic_upload"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:tint="#D97706"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -122,28 +154,39 @@
             android:id="@+id/tvUploadLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
             android:ellipsize="end"
             android:fontFamily="@font/fontbold"
             android:maxLines="1"
             android:text="Tài liệu"
             android:textColor="#1E1F24"
-            android:textSize="@dimen/_14sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgUploadIcon"
-            app:layout_constraintTop_toTopOf="parent" />
-
+            android:textSize="15sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/imgUploadIcon" />
+        <TextView
+            android:id="@+id/tvLabel3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontregular"
+            android:maxLines="1"
+            android:text="Biến tài liệu thành kiến thức"
+            android:textColor="#1E1F24"
+            android:textSize="9sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvUploadLabel" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnFlCardAll"
         android:layout_width="150dp"
-        android:layout_height="60dp"
+        android:layout_height="140dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
-        android:background="@drawable/bg_boxloginregis"
+        android:background="@drawable/bg_btnfunct"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintHorizontal_weight="1"
@@ -151,14 +194,14 @@
 
         <ImageView
             android:id="@+id/imgFlCard"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="21dp"
+            android:layout_marginTop="21dp"
             android:background="@drawable/bg_circle"
             android:backgroundTint="@color/icon_circle_bg"
-            android:padding="10dp"
-            android:src="@drawable/ic_quiz"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:padding="15dp"
+            android:src="@drawable/ic_flashcard"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/blue" />
@@ -167,26 +210,37 @@
             android:id="@+id/tvFlCard"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="10dp"
             android:ellipsize="end"
             android:fontFamily="@font/fontbold"
             android:maxLines="1"
             android:text="Flash Card"
             android:textColor="#1E1F24"
-            android:textSize="@dimen/_14sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/imgFlCard"
-            app:layout_constraintTop_toTopOf="parent" />
-
+            android:textSize="15sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/imgFlCard" />
+        <TextView
+            android:id="@+id/tvLabel5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="23dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontregular"
+            android:maxLines="1"
+            android:text="Thử thách kiến thức"
+            android:textColor="#1E1F24"
+            android:textSize="9sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvFlCard" />
     </androidx.constraintlayout.widget.ConstraintLayout>
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/recentContainer"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_boxloginregis"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnQuizAll"
@@ -210,7 +264,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:fontFamily="@font/fontbold"
-                android:text="Gần đây"
+                android:text="Tài liệu gần đây"
                 android:textColor="@color/black"
                 android:textSize="18sp"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -223,7 +277,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10dp"
                 android:fontFamily="@font/fontbold"
-                android:text="Tất cả"
+                android:text="Tất cả >"
                 android:textColor="#3B82F6"
                 android:textSize="14sp"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -234,11 +288,12 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvMydocument"
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="25dp"
             android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
             android:paddingBottom="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -247,4 +302,147 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/dailyStudyCard"
+        android:layout_width="0dp"
+        android:layout_height="190dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_daily_study_card"
+        android:paddingStart="24dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="18dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/recentContainer">
+
+        <TextView
+            android:id="@+id/tvDailyTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fontbold"
+            android:text="Đăng nhập hằng ngày"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvDailySubtitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/fontregular"
+            android:letterSpacing="0.16"
+            android:text="TIẾP TỤC HỌC HÔM NAY ĐỂ GIỮ VỮNG THÀNH TÍCH!"
+            android:textColor="#C6D3E8"
+            android:textSize="9sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvDailyTitle" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/streakPanel"
+            android:layout_width="0dp"
+            android:layout_height="70dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_daily_streak_panel"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvDailySubtitle">
+
+            <ImageView
+                android:id="@+id/imgDailyStreak"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_daily_streak_icon"
+                android:contentDescription="@string/stats_streak_title"
+                android:padding="15dp"
+                android:src="@drawable/ic_streak"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/tvDailyStreakDays"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="7dp"
+                android:fontFamily="@font/fontbold"
+                android:text="0"
+                android:textColor="@color/white"
+                android:textSize="34sp"
+                app:layout_constraintStart_toEndOf="@id/imgDailyStreak"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvDailyStreakUnit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/fontbold"
+                android:text="Ngày"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                app:layout_constraintBaseline_toBaselineOf="@id/tvDailyStreakDays"
+                app:layout_constraintStart_toEndOf="@id/tvDailyStreakDays" />
+
+            <TextView
+                android:id="@+id/tvDailyStreakMessage"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/fontregular"
+                android:text="Duy trì chuỗi nào!"
+                android:textColor="#FDBA16"
+                android:textSize="15sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/imgDailyStreak"
+                app:layout_constraintTop_toBottomOf="@id/tvDailyStreakDays" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/tvTodayMissionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/fontbold"
+            android:letterSpacing="0.08"
+            android:text="Nhiệm vụ hôm nay"
+            android:textColor="#C6D3E8"
+            android:textSize="14sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/streakPanel" />
+
+        <TextView
+            android:id="@+id/tvTodayTaskCount"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_daily_task_pill"
+            android:fontFamily="@font/fontbold"
+            android:gravity="center"
+            android:minWidth="168dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="Không có nhiệm vụ nào"
+            android:textColor="#0D5FC6"
+            android:textSize="15sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvTodayMissionTitle" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.core.widget.NestedScrollView>

@@ -13,10 +13,14 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
+import com.example.studyassistant.data.LearningRecommendation
+import com.example.studyassistant.data.WrongQuestionInsight
 import com.example.studyassistant.databinding.FragmentResultQuizBinding
 import com.example.studyassistant.ui.quiz.previewquiz.StartQuizFragment
 import com.example.studyassistant.ui.share.quiz.QrShareFragment
 import com.example.studyassistant.utils.SessionManager
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 class ResultQuizFragment : Fragment() {
 
@@ -31,11 +35,16 @@ class ResultQuizFragment : Fragment() {
         const val ARG_TOTAL_QUESTIONS = "arg_total_questions"
         const val ARG_COMPLETION_PERCENT = "arg_completion_percent"
         const val ARG_ELAPSED_SECONDS = "arg_elapsed_seconds"
+        const val ARG_RECOMMENDATIONS_JSON = "arg_recommendations_json"
+        const val ARG_WRONG_QUESTIONS_JSON = "arg_wrong_questions_json"
     }
 
     private var _binding: FragmentResultQuizBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ResultQuizViewModel by viewModels()
+    private val resultJson = Json {
+        ignoreUnknownKeys = true
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -66,11 +75,125 @@ class ResultQuizFragment : Fragment() {
         binding.tvComplete.text = "${completion.toInt()}%"
         binding.tvTimeSpent.text = formatTime(elapsed)
         applyScoreRingColor(accuracy)
+        renderLearningInsights(
+            accuracy = accuracy,
+            completion = completion,
+            total = total,
+            correct = correct,
+        )
         binding.tvPraise.text = when {
             accuracy >= 80 -> "Tuyệt vời!"
             accuracy >= 50 -> "Tốt lắm!"
             else -> "Ôn tập lại nào"
         }
+    }
+
+    private fun renderLearningInsights(
+        accuracy: Int,
+        completion: Double,
+        total: Int,
+        correct: Int,
+    ) {
+        val wrongQuestions = decodeWrongQuestions()
+        val recommendations = decodeRecommendations().ifEmpty {
+            buildFallbackRecommendations(
+                accuracy = accuracy,
+                completion = completion,
+                total = total,
+                correct = correct,
+            )
+        }
+
+        binding.learningPanel.visibility = View.VISIBLE
+        binding.tvLearningSuggestions.text = recommendations.joinToString("\n\n") { item ->
+            val title = item.title.ifBlank { "Gợi ý" }
+            if (item.message.isBlank()) {
+                "- $title"
+            } else {
+                "- $title: ${item.message}"
+            }
+        }
+
+        if (wrongQuestions.isEmpty()) {
+            binding.tvWrongQuestions.visibility = View.GONE
+            binding.tvWrongQuestions.text = ""
+            return
+        }
+
+        binding.tvWrongQuestions.visibility = View.VISIBLE
+        binding.tvWrongQuestions.text = buildString {
+            append("Danh sách câu sai:")
+            wrongQuestions.take(5).forEach { item ->
+                append("\n\nCâu ${item.questionNumber.coerceAtLeast(item.questionIndex + 1)}")
+                if (item.question.isNotBlank()) append(": ${item.question}")
+                if (item.selectedAnswer.isNotBlank()) append("\nBạn chọn: ${item.selectedAnswer}")
+                if (item.correctAnswer.isNotBlank()) append("\nĐáp án đúng: ${item.correctAnswer}")
+                if (item.explanation.isNotBlank()) append("\nGiải thích: ${item.explanation}")
+            }
+            if (wrongQuestions.size > 5) {
+                append("\n\nCòn ${wrongQuestions.size - 5} câu sai khác. Hãy làm lại quiz để ôn tập tiếp.")
+            }
+        }
+    }
+
+    private fun buildFallbackRecommendations(
+        accuracy: Int,
+        completion: Double,
+        total: Int,
+        correct: Int,
+    ): List<LearningRecommendation> {
+        val wrongCount = (total - correct).coerceAtLeast(0)
+        val items = mutableListOf<LearningRecommendation>()
+        if (accuracy < 50) {
+            items += LearningRecommendation(
+                type = "retake_quiz",
+                title = "Làm lại quiz",
+                message = "Điểm của bạn dưới 50%, hãy làm lại quiz để củng cố kiến thức.",
+            )
+            items += LearningRecommendation(
+                type = "create_flashcard",
+                title = "Tạo flashcard ôn tập",
+                message = "Bạn có thể tạo flashcard từ tài liệu này để ghi nhớ tốt hơn các phần còn yếu.",
+            )
+        }
+        if (completion < 80) {
+            items += LearningRecommendation(
+                type = "continue_learning",
+                title = "Tiếp tục học",
+                message = "Bạn chưa hoàn thành hết quiz, hãy tiếp tục học để không bỏ sót nội dung quan trọng.",
+            )
+        }
+        if (wrongCount > 0) {
+            items += LearningRecommendation(
+                type = "review_wrong_questions",
+                title = "Ôn lại câu sai",
+                message = "Bạn sai $wrongCount câu. Hãy xem lại đáp án và làm lại quiz.",
+            )
+        }
+        if (items.isEmpty()) {
+            items += LearningRecommendation(
+                type = "keep_practicing",
+                title = "Duy trì luyện tập",
+                message = "Kết quả của bạn khá tốt. Bạn có thể thử quiz khó hơn hoặc ôn tập thêm bằng flashcard.",
+            )
+        }
+        return items
+    }
+
+    private fun decodeRecommendations(): List<LearningRecommendation> {
+        val raw = arguments?.getString(ARG_RECOMMENDATIONS_JSON).orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return runCatching {
+            resultJson.decodeFromString<List<LearningRecommendation>>(raw)
+        }.getOrDefault(emptyList())
+    }
+
+    private fun decodeWrongQuestions(): List<WrongQuestionInsight> {
+        val raw = arguments?.getString(ARG_WRONG_QUESTIONS_JSON).orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return runCatching {
+            resultJson.decodeFromString<List<WrongQuestionInsight>>(raw)
+        }.getOrDefault(emptyList())
     }
 
     private fun setupActions() {

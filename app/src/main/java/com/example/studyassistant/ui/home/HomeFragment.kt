@@ -63,7 +63,7 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.loadProfile(userId)
+        viewModel.loadHomeData(userId)
         checkInToday(userId)
     }
 

@@ -35,10 +35,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = message.notification?.title
             ?: message.data["title"]
-            ?: "Thong bao nhiem vu"
+            ?: "Thông báo nhiệm vụ"
         val body = message.notification?.body
             ?: message.data["body"]
-            ?: "Ban co nhiem vu can lam"
+            ?: "Bạn có nhiệm vụ cần làm"
 
         showNotification(title, body)
     }
@@ -55,7 +55,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Nhac nho nhiem vu",
+                "Nhắc nhở nhiệm vụ",
                 NotificationManager.IMPORTANCE_HIGH
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
