@@ -63,11 +63,24 @@ class MyDocumentFragment : Fragment() {
         binding.tvViewAll.setOnClickListener {
             findNavController().navigate(R.id.allDocumentFragment)
         }
+        binding.tvTodayTaskCount.setOnClickListener {
+            if ((viewModel.state.value?.todayTaskCount ?: 0) > 0) {
+                findNavController().navigate(R.id.planFragment)
+            }
+        }
     }
 
     private fun observeData() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             myDocumentAdapter.submitItems(state.documents)
+            binding.tvDailyStreakDays.text = state.streakDays.toString()
+            binding.tvTodayTaskCount.isEnabled = state.todayTaskCount > 0
+            binding.tvTodayTaskCount.isClickable = state.todayTaskCount > 0
+            binding.tvTodayTaskCount.text = if (state.todayTaskCount > 0) {
+                "${state.todayTaskCount} nhiệm vụ"
+            } else {
+                "Không có nhiệm vụ nào"
+            }
             if (!state.error.isNullOrBlank()) {
                 Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
             }
@@ -77,6 +90,7 @@ class MyDocumentFragment : Fragment() {
     private fun loadDocuments() {
         val userId = SessionManager.getUserId(requireContext()).orEmpty()
         viewModel.loadRecentDocuments(userId)
+        viewModel.loadDailySummary(userId)
     }
 
     private fun openResult(item: MyDocumentItem) {

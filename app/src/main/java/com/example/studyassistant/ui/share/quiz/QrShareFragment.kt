@@ -68,8 +68,6 @@ class QrShareFragment : Fragment() {
             binding.btnDownloadQr.isEnabled = state.shareCode.isNotBlank()
             binding.btnShareQr.alpha = if (state.shareCode.isNotBlank()) 1f else 0.55f
             binding.btnDownloadQr.alpha = if (state.shareCode.isNotBlank()) 1f else 0.55f
-            binding.tvShareCode.text = state.shareCode.ifBlank { "Dang tao ma..." }
-            binding.tvShareUrl.text = state.shareUrl
             if (state.shareCode.isNotBlank()) {
                 qrBitmap = createQrBitmap(state.shareCode)
                 binding.imgQr.setImageBitmap(qrBitmap)

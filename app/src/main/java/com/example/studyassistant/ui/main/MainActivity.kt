@@ -47,7 +47,7 @@ class MainActivity : AppCompatActivity() {
 
         val channel = NotificationChannel(
             "task_reminder_channel",
-            "Nhac nho nhiem vu",
+            "Nhắc nhở nhiệm vụ",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "Thong bao khi den gio lam nhiem vu trong lich hoc"

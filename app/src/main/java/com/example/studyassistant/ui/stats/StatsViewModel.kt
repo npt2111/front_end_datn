@@ -20,6 +20,8 @@ class StatsViewModel : ViewModel() {
     val state: LiveData<StatsUiState> = _state
 
     fun loadStats(userId: String) {
+        if (_state.value?.stats != null) return
+
         if (userId.isBlank()) {
             _state.value = StatsUiState(error = "Bạn cần đăng nhập để xem thống kê.")
             return

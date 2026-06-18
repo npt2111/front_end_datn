@@ -19,6 +19,8 @@ import com.example.studyassistant.data.QuizOption
 import com.example.studyassistant.databinding.FragmentQuizBinding
 import com.example.studyassistant.ui.quiz.resultquiz.ResultQuizFragment
 import com.example.studyassistant.utils.SessionManager
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class QuizFragment : Fragment() {
 
@@ -29,6 +31,9 @@ class QuizFragment : Fragment() {
     private var _binding: FragmentQuizBinding? = null
     private val binding get() = _binding!!
     private val viewModel: QuizViewModel by viewModels()
+    private val resultJson = Json {
+        ignoreUnknownKeys = true
+    }
     private var finishHandled = false
     private var lastErrorMessage: String? = null
 
@@ -75,7 +80,7 @@ class QuizFragment : Fragment() {
         binding.progressQuiz.progress = progressPercent
         binding.tvDocumentName.text = "${quiz?.fileName.orEmpty().ifBlank { "Document" }}"
         binding.tvDifficulty.text = difficultyLabel(quiz?.difficulty.orEmpty())
-        binding.tvTime.text = formatElapsedVietnamese(state.elapsedSeconds)
+        binding.tvTime.text = formatTime(state.elapsedSeconds)
         binding.tvQuestion.text = currentQuestion?.question.orEmpty()
 
         binding.optionsContainer.removeAllViews()
@@ -120,6 +125,8 @@ class QuizFragment : Fragment() {
                     ResultQuizFragment.ARG_TOTAL_QUESTIONS to (state.attempt?.totalQuestions ?: total),
                     ResultQuizFragment.ARG_COMPLETION_PERCENT to (state.attempt?.completionPercent ?: 0.0),
                     ResultQuizFragment.ARG_ELAPSED_SECONDS to (state.attempt?.elapsedSeconds ?: state.elapsedSeconds),
+                    ResultQuizFragment.ARG_RECOMMENDATIONS_JSON to resultJson.encodeToString(state.recommendations),
+                    ResultQuizFragment.ARG_WRONG_QUESTIONS_JSON to resultJson.encodeToString(state.wrongQuestions),
                 ),
                 options,
             )
@@ -199,17 +206,11 @@ class QuizFragment : Fragment() {
             else -> value.ifBlank { "Không rõ" }
         }
     }
-
-    private fun formatElapsedVietnamese(seconds: Int): String {
+    private fun formatTime(seconds: Int): String {
         val minutes = seconds / 60
         val remainSeconds = seconds % 60
-        return if (minutes <= 0) {
-            "$remainSeconds giây"
-        } else {
-            "$minutes phút ${remainSeconds.toString().padStart(2, '0')} giây"
-        }
+        return "$minutes:${remainSeconds.toString().padStart(2, '0')}"
     }
-
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }

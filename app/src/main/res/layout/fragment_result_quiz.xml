@@ -219,6 +219,46 @@
                         tools:text="100%" />
                 </LinearLayout>
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/learningPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_recommen"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fontbold"
+                    android:text="Gợi ý học tập"
+                    android:textColor="#111827"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvLearningSuggestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/fontregular"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="#374151"
+                    android:textSize="13sp"
+                    tools:text="- Làm lại quiz để củng cố kiến thức.\n- Tạo flashcard từ các câu sai." />
+
+                <TextView
+                    android:id="@+id/tvWrongQuestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/fontregular"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="#6B7280"
+                    android:textSize="12sp"
+                    tools:text="Câu sai: 2, 5, 8" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

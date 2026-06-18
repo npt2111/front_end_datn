@@ -80,38 +80,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvQuizTitle" />
 
-    <TextView
-        android:id="@+id/tvShareCode"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="18dp"
-        android:fontFamily="@font/fontbold"
-        android:gravity="center"
-        android:textColor="@color/blue"
-        android:textSize="22sp"
-        tools:text="abc123xyz"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imgQr" />
-
-    <TextView
-        android:id="@+id/tvShareUrl"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/fontregular"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textColor="@color/item_text_secondary"
-        android:textSize="12sp"
-        tools:text="https://example.com/api/quiz/share/abc123xyz/"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvShareCode" />
-
     <LinearLayout
         android:id="@+id/actionBar"
         android:layout_width="0dp"
@@ -133,7 +101,7 @@
             android:background="@drawable/bg_start_quiz_button"
             android:fontFamily="@font/fontbold"
             android:gravity="center"
-            android:text="Chia se"
+            android:text="Chia sẻ"
             android:textColor="@color/white"
             android:textSize="16sp" />
 
@@ -147,7 +115,7 @@
             android:background="@drawable/bg_result_quiz_retake"
             android:fontFamily="@font/fontbold"
             android:gravity="center"
-            android:text="Tai QR"
+            android:text="Tải QR"
             android:textColor="@color/blue"
             android:textSize="16sp" />
     </LinearLayout>

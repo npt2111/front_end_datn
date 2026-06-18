@@ -46,8 +46,8 @@ class StatsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupButton()
-        observeStats()
         viewModel.loadStats(SessionManager.getUserId(requireContext()).orEmpty())
+        observeStats()
     }
 
     private fun setupButton() {
@@ -58,12 +58,19 @@ class StatsFragment : Fragment() {
 
     private fun observeStats() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
+            renderLoadingState(state)
             state.stats?.let(::bindStats)
             if (!state.error.isNullOrBlank() && state.error != lastShownError) {
                 lastShownError = state.error
                 Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun renderLoadingState(state: StatsUiState) {
+        val hasStats = state.stats != null
+        binding.loadingIndicator.visibility = if (state.isLoading && !hasStats) View.VISIBLE else View.GONE
+        binding.content.visibility = if (hasStats) View.VISIBLE else View.GONE
     }
 
     private fun bindStats(stats: StatsOverview) {

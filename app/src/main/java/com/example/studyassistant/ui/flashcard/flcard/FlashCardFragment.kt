@@ -93,22 +93,22 @@ class FlashCardFragment : Fragment() {
         val percent = ((currentNumber.toFloat() / total.toFloat()) * 100).toInt()
         val currentCard = cards.getOrNull(state.currentIndex)
 
-        binding.tvCardProgress.text = "Card $currentNumber/$total"
-        binding.tvPercentComplete.text = "$percent% complete"
+        binding.tvCardProgress.text = "Thẻ $currentNumber/$total"
+        binding.tvPercentComplete.text = "Hoàn thành $percent%"
         binding.progressFlashcard.progress = percent
-        binding.tvDocumentName.text = "Doc: ${(flashcard?.fileName ?: arguments?.getString(ARG_FILE_NAME)).orEmpty().ifBlank { "Document" }}"
+        binding.tvDocumentName.text = "${(flashcard?.fileName ?: arguments?.getString(ARG_FILE_NAME)).orEmpty().ifBlank { "Document" }}"
         binding.tvDifficulty.text = difficultyLabel(flashcard?.difficulty ?: arguments?.getString(ARG_DIFFICULTY).orEmpty())
         binding.tvTime.text = formatTime(state.elapsedSeconds)
-        binding.tvSideLabel.text = if (state.isBackSide) "ANSWER" else "QUESTION"
+        binding.tvSideLabel.text = if (state.isBackSide) "ĐÁP ÁN" else "CÂU HỎI"
         binding.tvCardText.text = if (state.isBackSide) {
             currentCard?.back.orEmpty()
         } else {
             currentCard?.front.orEmpty()
         }
-        binding.tvTapHint.text = if (state.isBackSide) "Tap card to question" else "Tap card to flip"
+        binding.tvTapHint.text = if (state.isBackSide) "Chạm để xem câu hỏi" else "Chạm để xem đáp án"
         binding.btnPrev.isEnabled = state.currentIndex > 0
         binding.btnPrev.alpha = if (state.currentIndex > 0) 1f else 0.45f
-        binding.tvNextLabel.text = if (state.currentIndex >= total - 1) "HOÀN THÀNH" else "NEXT"
+        binding.tvNextLabel.text = if (state.currentIndex >= total - 1) "Hoàn thành" else "Tiếp theo"
         binding.tvNextIcon.setImageResource(
             if (state.currentIndex >= total - 1) R.drawable.ic_result_check else R.drawable.ic_next_card,
         )

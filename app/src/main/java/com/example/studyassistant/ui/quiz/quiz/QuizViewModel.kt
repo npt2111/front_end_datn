@@ -7,11 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.studyassistant.api.QuizApiService
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.FinishAttemptRequest
+import com.example.studyassistant.data.LearningRecommendation
 import com.example.studyassistant.data.QuizAttempt
 import com.example.studyassistant.data.QuizAttemptAnswer
 import com.example.studyassistant.data.QuizGeneration
 import com.example.studyassistant.data.SubmitAnswerRequest
 import com.example.studyassistant.data.StartAttemptRequest
+import com.example.studyassistant.data.WrongQuestionInsight
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,6 +25,9 @@ data class QuizUiState(
     val currentIndex: Int = 0,
     val elapsedSeconds: Int = 0,
     val selectedAnswer: QuizAttemptAnswer? = null,
+    val recommendations: List<LearningRecommendation> = emptyList(),
+    val wrongQuestions: List<WrongQuestionInsight> = emptyList(),
+    val accuracyPercent: Double = 0.0,
     val isSubmitting: Boolean = false,
     val isFinished: Boolean = false,
     val error: String? = null,
@@ -138,6 +143,9 @@ class QuizViewModel : ViewModel() {
                 is ApiResult.Success -> {
                     _state.value = (_state.value ?: current).copy(
                         attempt = result.data.attempt ?: current.attempt,
+                        recommendations = result.data.recommendations,
+                        wrongQuestions = result.data.wrongQuestions,
+                        accuracyPercent = result.data.accuracyPercent,
                         isSubmitting = false,
                         isFinished = true,
                     )
