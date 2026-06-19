@@ -8,6 +8,7 @@ import com.example.studyassistant.api.AuthApiService
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.AuthResponse
 import com.example.studyassistant.data.AuthUser
+import com.example.studyassistant.data.GoogleLoginRequest
 import com.example.studyassistant.data.LoginRequest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -18,7 +19,8 @@ import kotlinx.serialization.json.jsonPrimitive
 data class LoginUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val user: AuthUser? = null
+    val user: AuthUser? = null,
+    val isNewUser: Boolean = false
 )
 
 class LoginViewModel : ViewModel() {
@@ -55,6 +57,30 @@ class LoginViewModel : ViewModel() {
                         _state.value = LoginUiState(error = message)
                     } else {
                         _state.value = LoginUiState(user = user)
+                    }
+                }
+                is ApiResult.Error -> {
+                    _state.value = LoginUiState(error = result.message)
+                }
+            }
+        }
+    }
+
+    fun loginWithGoogle(idToken: String) {
+        if (idToken.isBlank()) {
+            _state.value = LoginUiState(error = "Khong lay duoc Google ID token")
+            return
+        }
+
+        viewModelScope.launch {
+            _state.value = LoginUiState(isLoading = true)
+            when (val result = AuthApiService.googleLogin(GoogleLoginRequest(idToken))) {
+                is ApiResult.Success -> {
+                    val user = resolveUserFromLogin(result)
+                    if (user == null || user.userId.isNullOrBlank()) {
+                        _state.value = LoginUiState(error = "Dang nhap Google thanh cong nhung API thieu id_user")
+                    } else {
+                        _state.value = LoginUiState(user = user, isNewUser = result.data.isNewUser)
                     }
                 }
                 is ApiResult.Error -> {
