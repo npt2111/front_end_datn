@@ -124,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"
                     android:fontFamily="@font/fontregular"
-                    android:text="Current Document"
+                    android:text="Tài liệu"
                     android:textColor="#4B5563"
                     android:textSize="12sp"
                     app:layout_constraintBottom_toTopOf="@id/tvDocumentName"

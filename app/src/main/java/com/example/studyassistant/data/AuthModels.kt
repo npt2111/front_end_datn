@@ -18,6 +18,11 @@ data class LoginRequest(
 )
 
 @Serializable
+data class GoogleLoginRequest(
+    @SerialName("id_token") val idToken: String
+)
+
+@Serializable
 data class RefreshTokenRequest(
     @SerialName("refresh_token") val refreshToken: String
 )
@@ -118,6 +123,7 @@ data class AuthResponse(
     @SerialName("email_user") val emailUserRaw: String? = null,
     @SerialName("full_name_user") val fullNameUserRaw: String? = null,
     val tokens: AuthTokens? = null,
+    @SerialName("is_new_user") val isNewUser: Boolean = false,
     val error: JsonElement? = null
 ) {
     val resolvedUser: AuthUser?
