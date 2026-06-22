@@ -42,7 +42,7 @@ class RegisterFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var credentialManager: CredentialManager
     private val firebaseAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
-    private var hasHandledGoogleRegister = false
+    private var hasHandledRegister = false
 
 
     override fun onCreateView(
@@ -56,6 +56,7 @@ class RegisterFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         credentialManager = CredentialManager.create(requireContext())
+        viewModel.clearState()
         setListen()
         setButton()
         observeState()
@@ -96,9 +97,9 @@ class RegisterFragment : Fragment() {
             }
 
             val userId = state.user?.userId
-            if (!userId.isNullOrBlank() && !hasHandledGoogleRegister) {
-                hasHandledGoogleRegister = true
-                SessionManager.saveUserProfile(
+            if (!userId.isNullOrBlank() && !hasHandledRegister) {
+                hasHandledRegister = true
+                SessionManager.startSession(
                     requireContext(),
                     state.user,
                     remember = true
@@ -112,14 +113,6 @@ class RegisterFragment : Fragment() {
                 } else {
                     findNavController().navigate(R.id.homeFragment)
                 }
-            }
-
-            if (state.isSuccess) {
-                SessionManager.savePendingNewUserEmail(
-                    requireContext(),
-                    binding.edtEmail.text.toString()
-                )
-                findNavController().navigate(R.id.loginFragment)
             }
         }
     }

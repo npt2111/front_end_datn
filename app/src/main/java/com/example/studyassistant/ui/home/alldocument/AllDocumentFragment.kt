@@ -9,6 +9,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
@@ -17,8 +20,15 @@ import com.example.studyassistant.ui.home.Fragment.document.MyDocumentAdapter
 import com.example.studyassistant.ui.home.Fragment.document.MyDocumentItem
 import com.example.studyassistant.ui.upload.ResultUploadFragment
 import com.example.studyassistant.utils.SessionManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class AllDocumentFragment : Fragment() {
+    companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
+    }
+
     private val viewModel: AllDocumentViewModel by activityViewModels()
     private var _binding: FragmentAllDocumentBinding? = null
     private val binding get() = _binding!!
@@ -42,7 +52,12 @@ class AllDocumentFragment : Fragment() {
         setupRecyclerView()
         setupActions()
         observeData()
-        viewModel.loadDocuments(SessionManager.getUserId(requireContext()).orEmpty())
+        startAutoRefresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshCurrentPage()
     }
 
     private fun setupRecyclerView() {
@@ -57,12 +72,40 @@ class AllDocumentFragment : Fragment() {
         binding.btnBack.setOnClickListener {
             findNavController().popBackStack()
         }
+        binding.btnPrevPage.setOnClickListener {
+            val userId = SessionManager.getUserId(requireContext()).orEmpty()
+            val currentPage = viewModel.state.value?.pageIndex ?: 0
+            viewModel.loadDocuments(userId = userId, pageIndex = currentPage - 1, forceRefresh = true)
+        }
+        binding.btnNextPage.setOnClickListener {
+            val userId = SessionManager.getUserId(requireContext()).orEmpty()
+            val currentPage = viewModel.state.value?.pageIndex ?: 0
+            viewModel.loadDocuments(userId = userId, pageIndex = currentPage + 1, forceRefresh = true)
+        }
     }
 
     private fun observeData() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
             documentAdapter.submitItems(state.documents)
+            binding.progressLoading.visibility = if (state.isLoading && state.documents.isEmpty()) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+            binding.rvAllDocument.visibility = if (state.isLoading && state.documents.isEmpty()) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
             binding.tvEmpty.visibility = if (!state.isLoading && state.documents.isEmpty()) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+            binding.tvPageIndicator.text = state.pageLabel
+            binding.btnPrevPage.isEnabled = !state.isLoading && state.pageIndex > 0
+            binding.btnNextPage.isEnabled = !state.isLoading && state.hasNextPage
+            binding.paginationBar.visibility = if (!state.isLoading || state.documents.isNotEmpty()) {
                 View.VISIBLE
             } else {
                 View.GONE
@@ -71,6 +114,23 @@ class AllDocumentFragment : Fragment() {
                 Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    refreshCurrentPage()
+                }
+            }
+        }
+    }
+
+    private fun refreshCurrentPage() {
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        val currentPage = viewModel.state.value?.pageIndex ?: 0
+        viewModel.loadDocuments(userId = userId, pageIndex = currentPage, forceRefresh = true)
     }
 
     private fun openResult(item: MyDocumentItem) {

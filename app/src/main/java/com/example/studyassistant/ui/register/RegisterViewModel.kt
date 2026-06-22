@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 data class RegisterUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isSuccess: Boolean = false,
     val user: AuthUser? = null,
     val isNewUser: Boolean = false
 )
@@ -23,6 +22,10 @@ data class RegisterUiState(
 class RegisterViewModel : ViewModel() {
     private val _state = MutableLiveData(RegisterUiState())
     val state: LiveData<RegisterUiState> = _state
+
+    fun clearState() {
+        _state.value = RegisterUiState()
+    }
 
     fun register(fullName: String, email: String, password: String) {
         val fullNameValue = fullName.trim()
@@ -50,7 +53,10 @@ class RegisterViewModel : ViewModel() {
                     if (user == null || user.userId.isNullOrBlank()) {
                         _state.value = RegisterUiState(error = "Dang ky thanh cong nhung thieu user")
                     } else {
-                        _state.value = RegisterUiState(isSuccess = true)
+                        _state.value = RegisterUiState(
+                            user = user,
+                            isNewUser = true
+                        )
                     }
                 }
                 is ApiResult.Error -> {

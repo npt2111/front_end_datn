@@ -86,11 +86,12 @@ object FlashCardApiService {
         }
     }
 
-    suspend fun listFlashCards(userId: String, limit: Int = 50): ApiResult<FlashCardListResponse> {
+    suspend fun listFlashCards(userId: String, limit: Int = 50, offset: Int = 0): ApiResult<FlashCardListResponse> {
         return try {
             val response: FlashCardListResponse = client.get("/api/flashcards/items/") {
                 parameter("user_id", userId)
                 parameter("limit", limit)
+                parameter("offset", offset)
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

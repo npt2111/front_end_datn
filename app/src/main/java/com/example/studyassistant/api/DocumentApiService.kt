@@ -114,11 +114,12 @@ object DocumentApiService {
         }
     }
 
-    suspend fun listReadResults(userId: String, limit: Int = 20): ApiResult<DocumentReadListResponse> {
+    suspend fun listReadResults(userId: String, limit: Int = 20, offset: Int = 0): ApiResult<DocumentReadListResponse> {
         return try {
             val response: DocumentReadListResponse = client.get("/api/documents/reads/") {
                 parameter("user_id", userId)
                 parameter("limit", limit)
+                parameter("offset", offset)
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

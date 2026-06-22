@@ -23,6 +23,10 @@ class EditProfileViewModel : ViewModel() {
     private val _state = MutableLiveData(EditProfileUiState())
     val state: LiveData<EditProfileUiState> = _state
 
+    fun clearState() {
+        _state.value = EditProfileUiState()
+    }
+
     fun loadProfile(userId: String) {
         if (userId.isBlank()) {
             _state.value = EditProfileUiState(error = "Khong tim thay id_user")
@@ -68,6 +72,7 @@ class EditProfileViewModel : ViewModel() {
             _state.value = _state.value?.copy(isSaving = true, error = null, saved = false)
                 ?: EditProfileUiState(isSaving = true)
 
+            var latestAvatarUrl = _state.value?.user?.userAvatarUrl
             if (
                 avatarBytes != null &&
                 avatarBytes.isNotEmpty() &&
@@ -85,6 +90,9 @@ class EditProfileViewModel : ViewModel() {
                     is ApiResult.Success -> {
                         val updatedUser = avatarResult.data.user
                             ?: _state.value?.user?.copy(avatarUrl = avatarResult.data.resolvedAvatarUrl)
+                        latestAvatarUrl = avatarResult.data.resolvedAvatarUrl
+                            ?: updatedUser?.userAvatarUrl
+                            ?: latestAvatarUrl
                         _state.value = _state.value?.copy(user = updatedUser)
                     }
                     is ApiResult.Error -> {
@@ -107,7 +115,17 @@ class EditProfileViewModel : ViewModel() {
             )
             when (val result = AuthApiService.updateUserProfile(userId, request)) {
                 is ApiResult.Success -> {
-                    _state.value = EditProfileUiState(user = result.data, saved = true)
+                    val finalUser = latestAvatarUrl
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { avatarUrl ->
+                            if (result.data.userAvatarUrl == avatarUrl) {
+                                result.data
+                            } else {
+                                result.data.copy(avatarUrl = avatarUrl)
+                            }
+                        }
+                        ?: result.data
+                    _state.value = EditProfileUiState(user = finalUser, saved = true)
                 }
                 is ApiResult.Error -> {
                     _state.value = _state.value?.copy(

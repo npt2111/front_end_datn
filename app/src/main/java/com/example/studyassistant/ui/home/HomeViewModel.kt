@@ -38,6 +38,14 @@ class HomeViewModel : ViewModel() {
     private var checkedInUserId: String? = null
     private var checkedInDate: String? = null
 
+    fun clearState() {
+        loadedUserId = null
+        hasLoadedData = false
+        checkedInUserId = null
+        checkedInDate = null
+        _state.value = HomeUiState()
+    }
+
     fun loadHomeData(userId: String, forceRefresh: Boolean = false) {
         if (_state.value?.isLoading == true) return
 

@@ -86,11 +86,12 @@ object QuizApiService {
         }
     }
 
-    suspend fun listQuizzes(userId: String, limit: Int = 50): ApiResult<QuizListResponse> {
+    suspend fun listQuizzes(userId: String, limit: Int = 50, offset: Int = 0): ApiResult<QuizListResponse> {
         return try {
             val response: QuizListResponse = client.get("/api/quiz/items/") {
                 parameter("user_id", userId)
                 parameter("limit", limit)
+                parameter("offset", offset)
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

@@ -27,29 +27,49 @@ data class AllFlCardItem(
 data class AllFlCardUiState(
     val isLoading: Boolean = false,
     val flashcards: List<AllFlCardItem> = emptyList(),
+    val pageIndex: Int = 0,
+    val hasNextPage: Boolean = false,
     val error: String? = null,
-)
+) {
+    val pageLabel: String
+        get() = "Trang ${pageIndex + 1}"
+}
 
 class AllFlCardViewModel : ViewModel() {
+    companion object {
+        const val PAGE_SIZE = 10
+    }
+
     private val _state = MutableLiveData(AllFlCardUiState())
     val state: LiveData<AllFlCardUiState> = _state
 
-    fun loadFlashCards(userId: String) {
+    fun loadFlashCards(userId: String, pageIndex: Int = _state.value?.pageIndex ?: 0, forceRefresh: Boolean = false) {
+        val current = _state.value ?: AllFlCardUiState()
+        val safePage = pageIndex.coerceAtLeast(0)
+        if (!forceRefresh && current.isLoading) return
+        if (!forceRefresh && current.flashcards.isNotEmpty() && current.pageIndex == safePage) return
         if (userId.isBlank()) {
-            _state.value = AllFlCardUiState(error = "Thieu user id.")
+            _state.value = current.copy(error = "Thieu user id.")
             return
         }
 
         viewModelScope.launch {
-            _state.value = AllFlCardUiState(isLoading = true)
-            when (val result = FlashCardApiService.listFlashCards(userId = userId, limit = 50)) {
+            _state.value = current.copy(isLoading = true, pageIndex = safePage, error = null)
+            when (val result = FlashCardApiService.listFlashCards(
+                userId = userId,
+                limit = PAGE_SIZE + 1,
+                offset = safePage * PAGE_SIZE,
+            )) {
                 is ApiResult.Success -> {
+                    val items = result.data.flashcards.mapNotNull { it.toItem() }
                     _state.value = AllFlCardUiState(
-                        flashcards = result.data.flashcards.mapNotNull { it.toItem() },
+                        flashcards = items.take(PAGE_SIZE),
+                        pageIndex = safePage,
+                        hasNextPage = items.size > PAGE_SIZE,
                     )
                 }
                 is ApiResult.Error -> {
-                    _state.value = AllFlCardUiState(error = result.message)
+                    _state.value = current.copy(isLoading = false, error = result.message)
                 }
             }
         }
@@ -65,11 +85,13 @@ class AllFlCardViewModel : ViewModel() {
             when (val result = FlashCardApiService.deleteFlashCard(flashcardId = flashcardId, userId = userId)) {
                 is ApiResult.Success -> {
                     val current = _state.value ?: AllFlCardUiState()
-                    _state.value = current.copy(
-                        flashcards = current.flashcards.filterNot { it.flashcardId == flashcardId },
-                        error = null,
-                    )
                     onDeleted()
+                    val nextPage = if (current.flashcards.size == 1 && current.pageIndex > 0) {
+                        current.pageIndex - 1
+                    } else {
+                        current.pageIndex
+                    }
+                    loadFlashCards(userId = userId, pageIndex = nextPage, forceRefresh = true)
                 }
                 is ApiResult.Error -> {
                     _state.value = (_state.value ?: AllFlCardUiState()).copy(error = result.message)

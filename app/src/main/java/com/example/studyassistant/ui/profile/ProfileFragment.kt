@@ -1,7 +1,6 @@
 package com.example.studyassistant.ui.profile
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,7 +15,13 @@ import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.databinding.FragmentProfileBinding
+import com.example.studyassistant.ui.home.Fragment.document.MyDocumentViewModel
+import com.example.studyassistant.ui.home.HomeViewModel
+import com.example.studyassistant.ui.login.LoginViewModel
+import com.example.studyassistant.ui.register.RegisterViewModel
+import com.example.studyassistant.utils.BitmapDecodeUtils
 import com.example.studyassistant.utils.SessionManager
+import com.google.firebase.auth.FirebaseAuth
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
@@ -30,10 +35,16 @@ class ProfileFragment : Fragment() {
     }
 
     private val viewModel: ProfileViewModel by activityViewModels()
+    private val homeViewModel: HomeViewModel by activityViewModels()
+    private val myDocumentViewModel: MyDocumentViewModel by activityViewModels()
+    private val loginViewModel: LoginViewModel by activityViewModels()
+    private val registerViewModel: RegisterViewModel by activityViewModels()
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private var lastAvatarUrl: String? = null
     private var lastShownError: String? = null
+    private var isLoggingOut = false
+    private var observedAvatarVersion: Long = -1L
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,8 +64,12 @@ class ProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        val forceRefresh = observedAvatarVersion != SessionManager.getAvatarVersion()
         seedCachedProfile()
-        viewModel.loadProfile(SessionManager.getUserId(requireContext()).orEmpty())
+        viewModel.loadProfile(
+            SessionManager.getUserId(requireContext()).orEmpty(),
+            forceRefresh = forceRefresh
+        )
     }
 
     private fun seedCachedProfile() {
@@ -77,7 +92,14 @@ class ProfileFragment : Fragment() {
         }
 
         binding.btnLogout.setOnClickListener {
+            isLoggingOut = true
             SessionManager.clear(requireContext())
+            FirebaseAuth.getInstance().signOut()
+            viewModel.clearState()
+            homeViewModel.clearState()
+            myDocumentViewModel.clearState()
+            loginViewModel.clearState()
+            registerViewModel.clearState()
             requireContext()
                 .getSharedPreferences("auth_pref", android.content.Context.MODE_PRIVATE)
                 .edit()
@@ -85,7 +107,7 @@ class ProfileFragment : Fragment() {
                 .apply()
 
             val options = NavOptions.Builder()
-                .setPopUpTo(R.id.homeFragment, true)
+                .setPopUpTo(R.id.app_nav, true)
                 .build()
             findNavController().navigate(R.id.loginFragment, null, options)
         }
@@ -93,6 +115,7 @@ class ProfileFragment : Fragment() {
 
     private fun observeState() {
         viewModel.state.observe(viewLifecycleOwner) { state ->
+            if (isLoggingOut) return@observe
             state.user?.let(::bindProfile)
             state.error?.takeIf { it != lastShownError }?.let {
                 lastShownError = it
@@ -102,13 +125,21 @@ class ProfileFragment : Fragment() {
     }
 
     private fun bindProfile(user: AuthUser) {
-        SessionManager.saveUserProfile(requireContext(), user)
-        binding.tvFullName.text = user.userFullName.orEmpty().ifBlank { "Chua cap nhat ten" }
-        binding.tvEmail.text = user.userEmail.orEmpty()
-        loadAvatar(user.userAvatarUrl)
+        if (isLoggingOut) return
+        val displayUser = SessionManager.saveUserProfile(requireContext(), user) ?: user
+        binding.tvFullName.text = displayUser.userFullName.orEmpty().ifBlank { "Chua cap nhat ten" }
+        binding.tvEmail.text = displayUser.userEmail.orEmpty()
+        loadAvatar(displayUser.userAvatarUrl)
     }
 
     private fun loadAvatar(url: String?) {
+        val currentAvatarVersion = SessionManager.getAvatarVersion()
+        if (observedAvatarVersion != currentAvatarVersion) {
+            observedAvatarVersion = currentAvatarVersion
+            cachedAvatarUrl = null
+            cachedAvatarBitmap = null
+            lastAvatarUrl = null
+        }
         val avatarUrl = url?.trim().orEmpty()
         if (avatarUrl.isBlank()) {
             lastAvatarUrl = null
@@ -131,11 +162,11 @@ class ProfileFragment : Fragment() {
             try {
                 val client = HttpClient(Android)
                 val bytes: ByteArray = try {
-                    client.get(avatarUrl).body()
+                    client.get(avatarUrl.cacheBusted(currentAvatarVersion)).body()
                 } finally {
                     client.close()
                 }
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bitmap = BitmapDecodeUtils.decodeSampledBitmap(bytes, maxSizePx = 1024)
                 if (bitmap != null && _binding != null) {
                     cachedAvatarUrl = avatarUrl
                     cachedAvatarBitmap = bitmap
@@ -158,6 +189,12 @@ class ProfileFragment : Fragment() {
 
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
+    }
+
+    private fun String.cacheBusted(version: Long): String {
+        if (version <= 0L) return this
+        val separator = if (contains("?")) "&" else "?"
+        return "$this${separator}v=$version"
     }
 
     override fun onDestroyView() {

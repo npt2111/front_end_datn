@@ -40,7 +40,8 @@
                     android:layout_gravity="center"
                     android:background="@drawable/bg_circle"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ic_hat" />
+                    android:padding="10dp"
+                    android:src="@drawable/logonobg" />
 
                 <TextView
                     android:id="@+id/txtLogin"

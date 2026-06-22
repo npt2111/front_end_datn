@@ -98,6 +98,11 @@ data class ChangePasswordRequest(
 )
 
 @Serializable
+data class ForgotPasswordRequest(
+    val email: String
+)
+
+@Serializable
 data class SimpleMessageResponse(
     val message: String? = null
 )

@@ -16,29 +16,49 @@ import java.time.ZoneOffset
 data class AllDocumentUiState(
     val isLoading: Boolean = false,
     val documents: List<MyDocumentItem> = emptyList(),
+    val pageIndex: Int = 0,
+    val hasNextPage: Boolean = false,
     val error: String? = null,
-)
+) {
+    val pageLabel: String
+        get() = "Trang ${pageIndex + 1}"
+}
 
 class AllDocumentViewModel : ViewModel() {
+    companion object {
+        const val PAGE_SIZE = 10
+    }
+
     private val _state = MutableLiveData(AllDocumentUiState())
     val state: LiveData<AllDocumentUiState> = _state
 
-    fun loadDocuments(userId: String) {
+    fun loadDocuments(userId: String, pageIndex: Int = _state.value?.pageIndex ?: 0, forceRefresh: Boolean = false) {
+        val current = _state.value ?: AllDocumentUiState()
+        val safePage = pageIndex.coerceAtLeast(0)
+        if (!forceRefresh && current.isLoading) return
+        if (!forceRefresh && current.documents.isNotEmpty() && current.pageIndex == safePage) return
         if (userId.isBlank()) {
-            _state.value = AllDocumentUiState(error = "Thieu user id.")
+            _state.value = current.copy(error = "Thieu user id.")
             return
         }
 
         viewModelScope.launch {
-            _state.value = AllDocumentUiState(isLoading = true)
-            when (val result = DocumentApiService.listReadResults(userId = userId, limit = 50)) {
+            _state.value = current.copy(isLoading = true, pageIndex = safePage, error = null)
+            when (val result = DocumentApiService.listReadResults(
+                userId = userId,
+                limit = PAGE_SIZE + 1,
+                offset = safePage * PAGE_SIZE,
+            )) {
                 is ApiResult.Success -> {
+                    val items = result.data.readResults.mapNotNull { it.toItem() }
                     _state.value = AllDocumentUiState(
-                        documents = result.data.readResults.mapNotNull { it.toItem() },
+                        documents = items.take(PAGE_SIZE),
+                        pageIndex = safePage,
+                        hasNextPage = items.size > PAGE_SIZE,
                     )
                 }
                 is ApiResult.Error -> {
-                    _state.value = AllDocumentUiState(error = result.message)
+                    _state.value = current.copy(isLoading = false, error = result.message)
                 }
             }
         }
@@ -54,11 +74,13 @@ class AllDocumentViewModel : ViewModel() {
             when (val result = DocumentApiService.deleteReadResult(readId = readId, userId = userId)) {
                 is ApiResult.Success -> {
                     val current = _state.value ?: AllDocumentUiState()
-                    _state.value = current.copy(
-                        documents = current.documents.filterNot { it.readId == readId },
-                        error = null,
-                    )
                     onDeleted()
+                    val nextPage = if (current.documents.size == 1 && current.pageIndex > 0) {
+                        current.pageIndex - 1
+                    } else {
+                        current.pageIndex
+                    }
+                    loadDocuments(userId = userId, pageIndex = nextPage, forceRefresh = true)
                 }
                 is ApiResult.Error -> {
                     _state.value = (_state.value ?: AllDocumentUiState()).copy(error = result.message)
