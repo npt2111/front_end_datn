@@ -55,10 +55,24 @@ data class ChatDocumentStartResponse(
 )
 
 @Serializable
+data class ChatDocumentSessionListResponse(
+    val sessions: List<ChatDocumentSession> = emptyList(),
+    val message: String? = null,
+)
+
+@Serializable
 data class ChatDocumentSendResponse(
     val message: String? = null,
     val session: ChatDocumentSession? = null,
     @SerialName("user_message") val userMessage: ChatDocumentMessage? = null,
     @SerialName("assistant_message") val assistantMessage: ChatDocumentMessage? = null,
+    val error: JsonElement? = null,
+)
+
+@Serializable
+data class ChatDocumentSessionResponse(
+    val message: String? = null,
+    val session: ChatDocumentSession? = null,
+    val messages: List<ChatDocumentMessage> = emptyList(),
     val error: JsonElement? = null,
 )

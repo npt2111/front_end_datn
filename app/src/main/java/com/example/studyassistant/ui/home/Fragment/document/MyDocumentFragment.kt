@@ -1,7 +1,6 @@
 package com.example.studyassistant.ui.home.Fragment.document
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
@@ -27,6 +26,7 @@ import com.example.studyassistant.R
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.databinding.FragmentMyDocumentBinding
 import com.example.studyassistant.ui.upload.ResultUploadFragment
+import com.example.studyassistant.utils.BitmapDecodeUtils
 import com.example.studyassistant.utils.SessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -44,6 +44,7 @@ class MyDocumentFragment : Fragment() {
     private var _binding: FragmentMyDocumentBinding? = null
     private val binding get() = _binding!!
     private var lastAvatarUrl: String? = null
+    private var observedAvatarVersion: Long = -1L
     private val myDocumentAdapter = MyDocumentAdapter(
         onItemClick = { item -> openResult(item) },
         onDeleteClick = { item -> deleteDocument(item) },
@@ -67,6 +68,16 @@ class MyDocumentFragment : Fragment() {
         loadDocuments()
     }
 
+    override fun onResume() {
+        super.onResume()
+        val forceRefresh = observedAvatarVersion != SessionManager.getAvatarVersion()
+        if (forceRefresh) {
+            bindCachedProfile()
+            val userId = SessionManager.getUserId(requireContext()).orEmpty()
+            viewModel.loadMyDocumentData(userId, forceRefresh = true)
+        }
+    }
+
     private fun setupRecyclerView() {
         binding.rvMydocument.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -75,6 +86,9 @@ class MyDocumentFragment : Fragment() {
         }
     }
     private fun setupButton() {
+        binding.btnChatMyDo.setOnClickListener {
+            findNavController().navigate(R.id.chatAllFragment)
+        }
         binding.btnUploadMydo.setOnClickListener {
             findNavController().navigate(R.id.uploadFragment)
         }
@@ -132,14 +146,25 @@ class MyDocumentFragment : Fragment() {
     }
 
     private fun bindProfile(user: AuthUser, saveCache: Boolean) {
-        if (saveCache) SessionManager.saveUserProfile(requireContext(), user)
-        val displayName = user.userFullName.orEmpty()
-            .ifBlank { user.userEmail.orEmpty().substringBefore("@").ifBlank { "Bạn" } }
+        val displayUser = if (saveCache) {
+            SessionManager.saveUserProfile(requireContext(), user) ?: user
+        } else {
+            user
+        }
+        val displayName = displayUser.userFullName.orEmpty()
+            .ifBlank { displayUser.userEmail.orEmpty().substringBefore("@").ifBlank { "Bạn" } }
         binding.tvProfileGreeting.text = "Hi, $displayName"
-        loadAvatar(user.userAvatarUrl)
+        loadAvatar(displayUser.userAvatarUrl)
     }
 
     private fun loadAvatar(url: String?) {
+        val currentAvatarVersion = SessionManager.getAvatarVersion()
+        if (observedAvatarVersion != currentAvatarVersion) {
+            observedAvatarVersion = currentAvatarVersion
+            cachedAvatarUrl = null
+            cachedAvatarBitmap = null
+            lastAvatarUrl = null
+        }
         val avatarUrl = url?.trim().orEmpty()
         if (avatarUrl.isBlank()) {
             lastAvatarUrl = null
@@ -158,11 +183,11 @@ class MyDocumentFragment : Fragment() {
             try {
                 val client = HttpClient(Android)
                 val bytes: ByteArray = try {
-                    client.get(avatarUrl).body()
+                    client.get(avatarUrl.cacheBusted(currentAvatarVersion)).body()
                 } finally {
                     client.close()
                 }
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bitmap = BitmapDecodeUtils.decodeSampledBitmap(bytes, maxSizePx = 1024)
                 if (bitmap != null && _binding != null) {
                     cachedAvatarUrl = avatarUrl
                     cachedAvatarBitmap = bitmap
@@ -227,6 +252,12 @@ class MyDocumentFragment : Fragment() {
 
     private val Int.dp: Int
         get() = (this * resources.displayMetrics.density).toInt()
+
+    private fun String.cacheBusted(version: Long): String {
+        if (version <= 0L) return this
+        val separator = if (contains("?")) "&" else "?"
+        return "$this${separator}v=$version"
+    }
 
     private fun openResult(item: MyDocumentItem) {
         findNavController().navigate(

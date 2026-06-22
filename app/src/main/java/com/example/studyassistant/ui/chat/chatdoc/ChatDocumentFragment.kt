@@ -19,6 +19,7 @@ class ChatDocumentFragment : Fragment() {
     companion object {
         const val ARG_READ_ID = "arg_read_id"
         const val ARG_FILE_NAME = "arg_file_name"
+        const val ARG_SESSION_ID = "arg_session_id"
     }
 
     private val viewModel: ChatDocumentViewModel by activityViewModels()
@@ -42,9 +43,14 @@ class ChatDocumentFragment : Fragment() {
         observeState()
 
         val readId = arguments?.getString(ARG_READ_ID).orEmpty()
+        val sessionId = arguments?.getString(ARG_SESSION_ID).orEmpty()
         val fileName = arguments?.getString(ARG_FILE_NAME).orEmpty().ifBlank { "Document" }
         val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.startChat(userId = userId, readId = readId, fileName = fileName)
+        if (sessionId.isNotBlank()) {
+            viewModel.loadSession(userId = userId, sessionId = sessionId, fallbackFileName = fileName)
+        } else {
+            viewModel.startChat(userId = userId, readId = readId, fileName = fileName)
+        }
     }
 
     private fun setupRecycler() {

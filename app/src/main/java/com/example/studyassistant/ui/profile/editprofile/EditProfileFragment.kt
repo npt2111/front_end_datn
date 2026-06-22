@@ -3,7 +3,6 @@ package com.example.studyassistant.ui.profile.editprofile
 
 import android.app.DatePickerDialog
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.net.Uri
@@ -26,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.databinding.FragmentEditProfileBinding
+import com.example.studyassistant.utils.BitmapDecodeUtils
 import com.example.studyassistant.utils.SessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -79,10 +79,17 @@ class EditProfileFragment : Fragment() {
         bindActions()
         bindSystemBack()
         scaleGestureDetector = ScaleGestureDetector(requireContext(), AvatarScaleListener())
+        viewModel.clearState()
         observeState()
 
-        val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.loadProfile(userId)
+        seedCachedProfile()
+        SessionManager.getUserId(requireContext()).orEmpty().let { userId ->
+            if (userId.isBlank()) {
+                toast("Khong tim thay id_user, vui long dang nhap lai.")
+            } else {
+                viewModel.loadProfile(userId)
+            }
+        }
     }
 
     private fun bindActions() {
@@ -98,9 +105,14 @@ class EditProfileFragment : Fragment() {
             handleAvatarDrag(event)
         }
         binding.btnSave.setOnClickListener {
+            val userId = SessionManager.getUserId(requireContext()).orEmpty()
+            if (userId.isBlank()) {
+                toast("Khong tim thay id_user, vui long dang nhap lai.")
+                return@setOnClickListener
+            }
             val croppedAvatar = pendingAvatarBitmap?.let { cropAvatarFromFrame() }
             viewModel.saveProfile(
-                userId = SessionManager.getUserId(requireContext()).orEmpty(),
+                userId = userId,
                 fullName = binding.edtFullName.text.toString(),
                 email = binding.edtEmail.text.toString(),
                 phone = binding.edtPhone.text.toString(),
@@ -111,6 +123,10 @@ class EditProfileFragment : Fragment() {
                 avatarBytes = croppedAvatar
             )
         }
+    }
+
+    private fun seedCachedProfile() {
+        SessionManager.getCachedUserProfile(requireContext())?.let(::bindProfile)
     }
 
     private fun showBirthdayPicker() {
@@ -168,7 +184,14 @@ class EditProfileFragment : Fragment() {
 
             if (state.saved && !hasHandledSave) {
                 hasHandledSave = true
-                state.user?.let { SessionManager.saveUserProfile(requireContext(), it) }
+                val savedUser = state.user?.let { SessionManager.saveUserProfile(requireContext(), it) }
+                if (pendingAvatarBitmap != null) {
+                    SessionManager.notifyAvatarChanged(savedUser ?: state.user)
+                    pendingAvatarBitmap = null
+                    pendingAvatarFileName = null
+                    pendingAvatarMimeType = null
+                    lastAvatarUrl = null
+                }
                 Toast.makeText(requireContext(), "Cap nhat ho so thanh cong", Toast.LENGTH_SHORT).show()
                 finishAfterSave()
             }
@@ -181,7 +204,9 @@ class EditProfileFragment : Fragment() {
         binding.edtPhone.setText(user.userPhone.orEmpty())
         binding.edtAddress.setText(user.userAddress.orEmpty())
         binding.edtBirthday.setText(normalizeBirthday(user.userBirthday))
-        loadAvatar(user.userAvatarUrl)
+        if (pendingAvatarBitmap == null) {
+            loadAvatar(user.userAvatarUrl)
+        }
     }
 
     private fun handlePickedAvatar(uri: Uri) {
@@ -212,7 +237,7 @@ class EditProfileFragment : Fragment() {
             return
         }
 
-        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        val bitmap = BitmapDecodeUtils.decodeSampledBitmap(bytes, maxSizePx = 1600)
         if (bitmap == null) {
             toast("Khong doc duoc anh.")
             return
@@ -226,18 +251,20 @@ class EditProfileFragment : Fragment() {
 
     private fun loadAvatar(url: String?) {
         val avatarUrl = url?.trim().orEmpty()
-        if (avatarUrl.isBlank() || avatarUrl == lastAvatarUrl) return
-        lastAvatarUrl = avatarUrl
+        val avatarVersion = SessionManager.getAvatarVersion()
+        val avatarLoadKey = "$avatarUrl#$avatarVersion"
+        if (avatarUrl.isBlank() || avatarLoadKey == lastAvatarUrl) return
+        lastAvatarUrl = avatarLoadKey
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val client = HttpClient(Android)
                 val bytes: ByteArray = try {
-                    client.get(avatarUrl).body()
+                    client.get(avatarUrl.cacheBusted(avatarVersion)).body()
                 } finally {
                     client.close()
                 }
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bitmap = BitmapDecodeUtils.decodeSampledBitmap(bytes, maxSizePx = 1024)
                 if (bitmap != null && _binding != null) {
                     showMovableAvatar(bitmap, movable = false)
                 }
@@ -393,6 +420,12 @@ class EditProfileFragment : Fragment() {
         } else {
             findNavController().popBackStack()
         }
+    }
+
+    private fun String.cacheBusted(version: Long): String {
+        if (version <= 0L) return this
+        val separator = if (contains("?")) "&" else "?"
+        return "$this${separator}v=$version"
     }
 
     override fun onDestroyView() {

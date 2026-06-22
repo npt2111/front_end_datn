@@ -36,6 +36,13 @@ class MyDocumentViewModel : ViewModel() {
     private var loadedTaskDate: String? = null
     private var hasLoadedData = false
 
+    fun clearState() {
+        loadedUserId = null
+        loadedTaskDate = null
+        hasLoadedData = false
+        _state.value = MyDocumentUiState()
+    }
+
     fun seedCachedUser(user: AuthUser?) {
         if (user == null || _state.value?.user != null) return
         _state.value = (_state.value ?: MyDocumentUiState()).copy(user = user)

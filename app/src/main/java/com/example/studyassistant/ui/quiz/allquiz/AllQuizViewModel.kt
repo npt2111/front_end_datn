@@ -30,29 +30,49 @@ data class AllQuizItem(
 data class AllQuizUiState(
     val isLoading: Boolean = false,
     val quizzes: List<AllQuizItem> = emptyList(),
+    val pageIndex: Int = 0,
+    val hasNextPage: Boolean = false,
     val error: String? = null,
-)
+) {
+    val pageLabel: String
+        get() = "Trang ${pageIndex + 1}"
+}
 
 class AllQuizViewModel : ViewModel() {
+    companion object {
+        const val PAGE_SIZE = 10
+    }
+
     private val _state = MutableLiveData(AllQuizUiState())
     val state: LiveData<AllQuizUiState> = _state
 
-    fun loadQuizzes(userId: String) {
+    fun loadQuizzes(userId: String, pageIndex: Int = _state.value?.pageIndex ?: 0, forceRefresh: Boolean = false) {
+        val current = _state.value ?: AllQuizUiState()
+        val safePage = pageIndex.coerceAtLeast(0)
+        if (!forceRefresh && current.isLoading) return
+        if (!forceRefresh && current.quizzes.isNotEmpty() && current.pageIndex == safePage) return
         if (userId.isBlank()) {
-            _state.value = AllQuizUiState(error = "Thieu user id.")
+            _state.value = current.copy(error = "Thieu user id.")
             return
         }
 
         viewModelScope.launch {
-            _state.value = AllQuizUiState(isLoading = true)
-            when (val result = QuizApiService.listQuizzes(userId = userId, limit = 50)) {
+            _state.value = current.copy(isLoading = true, pageIndex = safePage, error = null)
+            when (val result = QuizApiService.listQuizzes(
+                userId = userId,
+                limit = PAGE_SIZE + 1,
+                offset = safePage * PAGE_SIZE,
+            )) {
                 is ApiResult.Success -> {
+                    val items = result.data.quizzes.mapNotNull { it.toItem() }
                     _state.value = AllQuizUiState(
-                        quizzes = result.data.quizzes.mapNotNull { it.toItem() },
+                        quizzes = items.take(PAGE_SIZE),
+                        pageIndex = safePage,
+                        hasNextPage = items.size > PAGE_SIZE,
                     )
                 }
                 is ApiResult.Error -> {
-                    _state.value = AllQuizUiState(error = result.message)
+                    _state.value = current.copy(isLoading = false, error = result.message)
                 }
             }
         }
@@ -68,11 +88,13 @@ class AllQuizViewModel : ViewModel() {
             when (val result = QuizApiService.deleteQuiz(quizId = quizId, userId = userId)) {
                 is ApiResult.Success -> {
                     val current = _state.value ?: AllQuizUiState()
-                    _state.value = current.copy(
-                        quizzes = current.quizzes.filterNot { it.quizId == quizId },
-                        error = null,
-                    )
                     onDeleted()
+                    val nextPage = if (current.quizzes.size == 1 && current.pageIndex > 0) {
+                        current.pageIndex - 1
+                    } else {
+                        current.pageIndex
+                    }
+                    loadQuizzes(userId = userId, pageIndex = nextPage, forceRefresh = true)
                 }
                 is ApiResult.Error -> {
                     _state.value = (_state.value ?: AllQuizUiState()).copy(error = result.message)

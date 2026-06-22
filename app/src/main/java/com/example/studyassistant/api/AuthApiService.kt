@@ -7,6 +7,7 @@ import com.example.studyassistant.data.AuthResponse
 import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.data.ChangePasswordRequest
 import com.example.studyassistant.data.FcmTokenRequest
+import com.example.studyassistant.data.ForgotPasswordRequest
 import com.example.studyassistant.data.GoogleLoginRequest
 import com.example.studyassistant.data.LoginRequest
 import com.example.studyassistant.data.RefreshTokenRequest
@@ -73,6 +74,9 @@ object AuthApiService {
 
     suspend fun googleLogin(request: GoogleLoginRequest): ApiResult<AuthResponse> =
         post("/api/users/google-login/", request)
+
+    suspend fun forgotPassword(request: ForgotPasswordRequest): ApiResult<SimpleMessageResponse> =
+        post("/api/users/password-reset/request/", request)
 
     suspend fun refreshToken(request: RefreshTokenRequest): ApiResult<AuthResponse> =
         post("/api/users/token/refresh/", request)

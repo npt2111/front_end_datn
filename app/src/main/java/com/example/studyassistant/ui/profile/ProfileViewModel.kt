@@ -65,4 +65,10 @@ class ProfileViewModel : ViewModel() {
             }
         }
     }
+
+    fun clearState() {
+        loadedUserId = null
+        hasLoadedData = false
+        _state.value = ProfileUiState()
+    }
 }

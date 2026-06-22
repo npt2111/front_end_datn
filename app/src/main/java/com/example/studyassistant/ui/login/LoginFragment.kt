@@ -61,6 +61,7 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         credentialManager = CredentialManager.create(requireContext())
+        viewModel.clearState()
         navigateIfRemembered()
         setButton()
         setListen()
@@ -89,7 +90,7 @@ class LoginFragment : Fragment() {
 
         }
         binding.tvForgot.setOnClickListener {
-
+            findNavController().navigate(R.id.forgotPassFragment)
         }
         binding.txtRegiterChange.setOnClickListener{
             findNavController().navigate(R.id.registerFragment)
@@ -130,7 +131,7 @@ class LoginFragment : Fragment() {
             val userId = state.user?.userId
             if (!userId.isNullOrBlank() && !hasHandledLogin) {
                 hasHandledLogin = true
-                SessionManager.saveUserProfile(
+                SessionManager.startSession(
                     requireContext(),
                     state.user,
                     remember = binding.checkboxRemember.isChecked

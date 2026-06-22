@@ -28,6 +28,10 @@ class LoginViewModel : ViewModel() {
     val state: LiveData<LoginUiState> = _state
     private val json = Json { ignoreUnknownKeys = true }
 
+    fun clearState() {
+        _state.value = LoginUiState()
+    }
+
     fun login(email: String, password: String) {
         val emailValue = email.trim()
         val passwordValue = password.trim()

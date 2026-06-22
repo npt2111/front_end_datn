@@ -2,6 +2,8 @@ package com.example.studyassistant.api
 
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.ChatDocumentSendResponse
+import com.example.studyassistant.data.ChatDocumentSessionListResponse
+import com.example.studyassistant.data.ChatDocumentSessionResponse
 import com.example.studyassistant.data.ChatDocumentStartResponse
 import com.example.studyassistant.data.SendChatDocumentMessageRequest
 import com.example.studyassistant.data.StartChatDocumentRequest
@@ -13,6 +15,9 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -52,6 +57,53 @@ object ChatDocumentApiService {
         return try {
             val response: ChatDocumentStartResponse = client.post("/api/chat/document/start/") {
                 setBody(request)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun listSessions(userId: String, limit: Int = 50, offset: Int = 0): ApiResult<ChatDocumentSessionListResponse> {
+        return try {
+            val response: ChatDocumentSessionListResponse = client.get("/api/chat/document/sessions/") {
+                parameter("user_id", userId)
+                parameter("limit", limit)
+                parameter("offset", offset)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun getSession(sessionId: String, userId: String): ApiResult<ChatDocumentSessionResponse> {
+        return try {
+            val response: ChatDocumentSessionResponse = client.get("/api/chat/document/sessions/$sessionId/") {
+                parameter("user_id", userId)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun deleteSession(sessionId: String, userId: String): ApiResult<ChatDocumentSessionResponse> {
+        return try {
+            val response: ChatDocumentSessionResponse = client.delete("/api/chat/document/sessions/$sessionId/") {
+                parameter("user_id", userId)
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

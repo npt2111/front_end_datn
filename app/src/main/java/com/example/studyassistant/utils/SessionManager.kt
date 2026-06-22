@@ -12,6 +12,9 @@ object SessionManager {
     private const val KEY_EMAIL = "email"
     private const val KEY_AVATAR_URL = "avatar_url"
     private var memoryUser: AuthUser? = null
+    private var avatarVersion: Long = 0L
+    private var protectedAvatarUserId: String? = null
+    private var protectedAvatarUrl: String? = null
 
     fun saveUserId(context: Context, userId: String) {
         memoryUser = AuthUser(id = userId)
@@ -22,18 +25,57 @@ object SessionManager {
             .apply()
     }
 
+    fun startSession(context: Context, user: AuthUser, remember: Boolean) {
+        val userId = user.userId
+        if (userId.isNullOrBlank()) return
+
+        memoryUser = user
+        protectedAvatarUserId = userId
+        protectedAvatarUrl = user.userAvatarUrl?.takeIf { it.isNotBlank() }
+        if (!remember) {
+            clearStoredUser(context, keepPendingNewUser = true)
+            return
+        }
+
+        writeUserProfile(context, user)
+    }
+
     fun getUserId(context: Context): String? {
         memoryUser?.userId?.let { if (it.isNotBlank()) return it }
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_USER_ID, null)
     }
 
-    fun saveUserProfile(context: Context, user: AuthUser, remember: Boolean = isRemembered(context)) {
-        memoryUser = user
+    fun saveUserProfile(
+        context: Context,
+        user: AuthUser,
+        remember: Boolean = isRemembered(context)
+    ): AuthUser? {
+        val currentUserId = getUserId(context)
+        val incomingUserId = user.userId
+        if (currentUserId.isNullOrBlank() || incomingUserId.isNullOrBlank()) return null
+        if (currentUserId != incomingUserId) return null
+
+        val mergedUser = mergeProtectedAvatar(user)
+        memoryUser = mergedUser
         if (!remember) {
             clearStoredUser(context, keepPendingNewUser = true)
-            return
+            return mergedUser
         }
+        writeUserProfile(context, mergedUser)
+        return mergedUser
+    }
+
+    private fun mergeProtectedAvatar(user: AuthUser): AuthUser {
+        val avatarUrl = protectedAvatarUrl?.takeIf { it.isNotBlank() }
+        val avatarUserId = protectedAvatarUserId
+        if (avatarUrl.isNullOrBlank() || avatarUserId.isNullOrBlank()) return user
+        if (user.userId != avatarUserId) return user
+        if (user.userAvatarUrl == avatarUrl) return user
+        return user.copy(avatarUrl = avatarUrl)
+    }
+
+    private fun writeUserProfile(context: Context, user: AuthUser) {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_USER_ID, user.userId.orEmpty())
@@ -88,6 +130,9 @@ object SessionManager {
 
     fun clear(context: Context) {
         memoryUser = null
+        protectedAvatarUserId = null
+        protectedAvatarUrl = null
+        avatarVersion++
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
             .remove(KEY_USER_ID)
@@ -112,4 +157,17 @@ object SessionManager {
         }
         editor.apply()
     }
+
+    fun notifyAvatarChanged(user: AuthUser? = memoryUser) {
+        val userId = user?.userId
+        val avatarUrl = user?.userAvatarUrl?.takeIf { it.isNotBlank() }
+        if (!userId.isNullOrBlank() && !avatarUrl.isNullOrBlank()) {
+            protectedAvatarUserId = userId
+            protectedAvatarUrl = avatarUrl
+            memoryUser = user
+        }
+        avatarVersion++
+    }
+
+    fun getAvatarVersion(): Long = avatarVersion
 }
