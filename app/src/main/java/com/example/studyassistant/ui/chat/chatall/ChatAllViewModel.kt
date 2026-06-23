@@ -100,7 +100,7 @@ class ChatAllViewModel : ViewModel() {
         return ChatAllItem(
             sessionId = id,
             readId = readId.orEmpty(),
-            title = fileName?.takeIf { it.isNotBlank() } ?: "Chat tai lieu",
+            title = fileName?.takeIf { it.isNotBlank() } ?: "Chat tài liệu",
             timeLabel = (updatedAt ?: createdAt).toTimeAgo(),
         )
     }

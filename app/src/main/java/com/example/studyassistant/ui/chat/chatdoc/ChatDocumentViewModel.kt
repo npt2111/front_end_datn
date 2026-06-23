@@ -65,9 +65,14 @@ class ChatDocumentViewModel : ViewModel() {
         }
     }
 
-    fun loadSession(userId: String, sessionId: String, fallbackFileName: String) {
+    fun loadSession(
+        userId: String,
+        sessionId: String,
+        fallbackFileName: String,
+        preserveCurrent: Boolean = false,
+    ) {
         val current = _state.value ?: ChatDocumentUiState()
-        if (current.isLoading) return
+        if (current.isLoading || current.isSending) return
         if (userId.isBlank() || sessionId.isBlank()) {
             _state.value = current.copy(fileName = fallbackFileName, error = "Thieu thong tin phien chat.")
             return
@@ -78,8 +83,8 @@ class ChatDocumentViewModel : ViewModel() {
                 isLoading = true,
                 isSending = false,
                 fileName = fallbackFileName,
-                session = null,
-                messages = emptyList(),
+                session = if (preserveCurrent) current.session else null,
+                messages = if (preserveCurrent) current.messages else emptyList(),
                 error = null,
             )
             when (val result = ChatDocumentApiService.getSession(sessionId = sessionId, userId = userId)) {
@@ -97,8 +102,8 @@ class ChatDocumentViewModel : ViewModel() {
                     _state.value = (_state.value ?: current).copy(
                         isLoading = false,
                         fileName = fallbackFileName,
-                        session = null,
-                        messages = emptyList(),
+                        session = if (preserveCurrent) current.session else null,
+                        messages = if (preserveCurrent) current.messages else emptyList(),
                         error = result.message,
                     )
                 }

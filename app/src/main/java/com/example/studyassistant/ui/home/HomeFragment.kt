@@ -39,9 +39,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.loadHomeData(userId)
-        viewModel.checkInToday(userId)
+        refreshHome()
     }
 
     private fun observeState() {
@@ -106,6 +104,12 @@ class HomeFragment : Fragment() {
         childFragmentManager.beginTransaction()
             .replace(R.id.frameLayoutHome, fragment)
             .commit()
+    }
+
+    private fun refreshHome() {
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        viewModel.loadHomeData(userId, forceRefresh = true)
+        viewModel.checkInToday(userId)
     }
 
     override fun onDestroyView() {

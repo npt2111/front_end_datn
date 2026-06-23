@@ -38,42 +38,101 @@ class QuizViewModel : ViewModel() {
     val state: LiveData<QuizUiState> = _state
 
     private var timerJob: Job? = null
+    private var detailJob: Job? = null
+    private var cachedQuizUserId: String? = null
+    private var cachedQuizId: String? = null
+    private var cachedQuiz: QuizGeneration? = null
+
+    fun prefetchQuiz(userId: String, quizId: String) {
+        if (userId.isBlank() || quizId.isBlank()) return
+        if (cachedQuizUserId == userId && cachedQuizId == quizId && cachedQuiz != null) return
+        if (cachedQuizUserId == userId && cachedQuizId == quizId && detailJob?.isActive == true) return
+
+        cachedQuizUserId = userId
+        cachedQuizId = quizId
+        cachedQuiz = null
+        detailJob?.cancel()
+        detailJob = viewModelScope.launch {
+            when (val quizResult = QuizApiService.getQuiz(quizId = quizId, userId = userId)) {
+                is ApiResult.Success -> {
+                    cachedQuiz = quizResult.data.quiz
+                }
+                is ApiResult.Error -> {
+                    if (_state.value?.quiz?.quizId == quizId) {
+                        _state.value = (_state.value ?: QuizUiState()).copy(error = quizResult.message)
+                    }
+                }
+            }
+        }
+    }
 
     fun loadQuiz(userId: String, quizId: String) {
         if (userId.isBlank() || quizId.isBlank()) {
             _state.value = QuizUiState(error = "Thieu thong tin quiz.")
             return
         }
-        viewModelScope.launch {
+        timerJob?.cancel()
+        matchingCachedQuiz(userId, quizId)?.let { cached ->
+            _state.value = QuizUiState(isLoading = true, quiz = cached)
+        } ?: run {
             _state.value = QuizUiState(isLoading = true)
-            when (val quizResult = QuizApiService.getQuiz(quizId = quizId, userId = userId)) {
+        }
+        viewModelScope.launch {
+            val cached = matchingCachedQuiz(userId, quizId)
+            if (cached != null) {
+                _state.value = QuizUiState(isLoading = true, quiz = cached)
+            } else {
+                _state.value = QuizUiState(isLoading = true)
+                if (cachedQuizUserId != userId || cachedQuizId != quizId || detailJob?.isActive != true) {
+                    prefetchQuiz(userId = userId, quizId = quizId)
+                }
+                detailJob?.join()
+            }
+
+            val quiz = matchingCachedQuiz(userId, quizId)
+            if (quiz == null) {
+                _state.value = QuizUiState(error = "API thieu quiz.")
+                return@launch
+            }
+
+            _state.value = (_state.value ?: QuizUiState()).copy(
+                isLoading = true,
+                quiz = quiz,
+                attempt = null,
+                currentIndex = 0,
+                elapsedSeconds = 0,
+                selectedAnswer = null,
+                isFinished = false,
+                error = null,
+            )
+
+            when (
+                val attemptResult = QuizApiService.startAttempt(
+                    StartAttemptRequest(userId = userId, quizId = quizId),
+                )
+            ) {
                 is ApiResult.Success -> {
-                    val quiz = quizResult.data.quiz
-                    if (quiz == null) {
-                        _state.value = QuizUiState(error = "API thieu quiz.")
-                        return@launch
-                    }
-                    when (
-                        val attemptResult = QuizApiService.startAttempt(
-                            StartAttemptRequest(userId = userId, quizId = quizId),
-                        )
-                    ) {
-                        is ApiResult.Success -> {
-                            _state.value = QuizUiState(
-                                quiz = quiz,
-                                attempt = attemptResult.data.attempt,
-                            )
-                            startTimer()
-                        }
-                        is ApiResult.Error -> {
-                            _state.value = QuizUiState(error = attemptResult.message)
-                        }
-                    }
+                    _state.value = (_state.value ?: QuizUiState()).copy(
+                        isLoading = false,
+                        quiz = quiz,
+                        attempt = attemptResult.data.attempt,
+                    )
+                    startTimer()
                 }
                 is ApiResult.Error -> {
-                    _state.value = QuizUiState(error = quizResult.message)
+                    _state.value = (_state.value ?: QuizUiState()).copy(
+                        isLoading = false,
+                        error = attemptResult.message,
+                    )
                 }
             }
+        }
+    }
+
+    private fun matchingCachedQuiz(userId: String, quizId: String): QuizGeneration? {
+        val quiz = cachedQuiz ?: return null
+        return quiz.takeIf {
+            cachedQuizUserId == userId && cachedQuizId == quizId && it.quizId == quizId
         }
     }
 
@@ -174,6 +233,7 @@ class QuizViewModel : ViewModel() {
 
     override fun onCleared() {
         timerJob?.cancel()
+        detailJob?.cancel()
         super.onCleared()
     }
 }

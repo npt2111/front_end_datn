@@ -6,10 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentStartFlCardBinding
 import com.example.studyassistant.ui.flashcard.flcard.FlashCardFragment
+import com.example.studyassistant.ui.flashcard.flcard.FlashCardViewModel
+import com.example.studyassistant.utils.SessionManager
 
 class StartFlCardFragment : Fragment() {
 
@@ -22,6 +25,7 @@ class StartFlCardFragment : Fragment() {
 
     private var _binding: FragmentStartFlCardBinding? = null
     private val binding get() = _binding!!
+    private val flashCardViewModel: FlashCardViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,6 +40,7 @@ class StartFlCardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         renderInfo()
         setupActions()
+        prefetchFlashcard()
     }
 
     private fun renderInfo() {
@@ -68,6 +73,13 @@ class StartFlCardFragment : Fragment() {
                 ),
             )
         }
+    }
+
+    private fun prefetchFlashcard() {
+        flashCardViewModel.prefetchFlashcard(
+            userId = SessionManager.getUserId(requireContext()).orEmpty(),
+            flashcardId = arguments?.getString(ARG_FLASHCARD_ID).orEmpty(),
+        )
     }
 
     override fun onDestroyView() {

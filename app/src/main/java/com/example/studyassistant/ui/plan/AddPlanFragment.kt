@@ -85,6 +85,7 @@ class AddPlanFragment : Fragment() {
         val today = LocalDate.now()
         val dialog = DatePickerDialog(
             requireContext(),
+            R.style.ThemeOverlay_StudyAssistant_DateTimeDialog,
             { _, year, month, dayOfMonth ->
                 selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
                 renderDateTime()
@@ -104,6 +105,7 @@ class AddPlanFragment : Fragment() {
         val current = if (isStart) startTime else endTime
         TimePickerDialog(
             requireContext(),
+            R.style.ThemeOverlay_StudyAssistant_DateTimeDialog,
             { _, hourOfDay, minute ->
                 val picked = LocalTime.of(hourOfDay, minute)
                 if (isStart) {

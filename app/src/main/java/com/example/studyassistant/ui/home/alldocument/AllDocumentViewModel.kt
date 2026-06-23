@@ -93,7 +93,7 @@ class AllDocumentViewModel : ViewModel() {
         val id = readId?.takeIf { it.isNotBlank() } ?: return null
         return MyDocumentItem(
             readId = id,
-            title = fileName?.takeIf { it.isNotBlank() } ?: "Document",
+            title = fileName?.takeIf { it.isNotBlank() } ?: "Tài liệu",
             wordCount = sourceWordCount,
             status = status.orEmpty(),
             timeAgo = createdAt.toTimeAgo(),

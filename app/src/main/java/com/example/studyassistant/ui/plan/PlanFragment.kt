@@ -1,6 +1,5 @@
 package com.example.studyassistant.ui.plan
 
-import android.app.AlertDialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -13,13 +12,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
 import com.example.studyassistant.api.PlanApiService
 import com.example.studyassistant.data.ApiResult
 import com.example.studyassistant.data.PlanTask
 import com.example.studyassistant.databinding.FragmentPlanBinding
+import com.example.studyassistant.utils.DialogUtils
 import com.example.studyassistant.utils.SessionManager
 import com.kizitonwose.calendar.core.WeekDay
 import com.kizitonwose.calendar.view.DaySize
@@ -31,9 +33,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class PlanFragment : Fragment() {
+    companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
+    }
 
     private val viewModel: PlanViewModel by activityViewModels()
     private var _binding: FragmentPlanBinding? = null
@@ -59,12 +66,12 @@ class PlanFragment : Fragment() {
         setupTaskList()
         setupCalendarPanel()
         observeTasks()
-        loadTasks()
+        startAutoRefresh()
     }
 
     override fun onResume() {
         super.onResume()
-        if (_binding != null) loadTasks()
+        if (_binding != null) loadTasks(forceRefresh = true)
     }
 
     private fun setButton() {
@@ -149,7 +156,7 @@ class PlanFragment : Fragment() {
                 weekCalendarView?.notifyDateChanged(oldSelectedDate)
                 weekCalendarView?.notifyDateChanged(selectedDate)
                 updateScheduleTitle()
-                loadTasks()
+                loadTasks(forceRefresh = true)
             }
         }
 
@@ -198,14 +205,25 @@ class PlanFragment : Fragment() {
         binding.tvScheduleTitle.text = "Lịch học: ${selectedDate.format(scheduleDateFormatter)}"
     }
 
-    private fun loadTasks() {
+    private fun loadTasks(forceRefresh: Boolean = false) {
         val userId = SessionManager.getUserId(requireContext())
         if (userId.isNullOrBlank()) {
             renderTasks(emptyList())
             return
         }
 
-        viewModel.loadTasks(userId, selectedDate.toString())
+        viewModel.loadTasks(userId, selectedDate.toString(), forceRefresh = forceRefresh)
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    loadTasks(forceRefresh = true)
+                }
+            }
+        }
     }
 
     private fun observeTasks() {
@@ -247,14 +265,16 @@ class PlanFragment : Fragment() {
 
     private fun confirmDeleteTask(task: PlanTask) {
         val taskId = task.idTask ?: return
-        AlertDialog.Builder(requireContext())
-            .setTitle("Xóa nhiệm vụ")
-            .setMessage("Bạn có muốn xóa nhiệm vụ này không?")
-            .setNegativeButton("Không", null)
-            .setPositiveButton("Có") { _, _ ->
-                deleteTask(taskId)
-            }
-            .show()
+        DialogUtils.showConfirmDialog(
+            context = requireContext(),
+            title = "Xóa nhiệm vụ",
+            message = "Bạn có muốn xóa nhiệm vụ này không?",
+            positiveText = "Xóa",
+            negativeText = "Không",
+            destructive = true,
+        ) {
+            deleteTask(taskId)
+        }
     }
 
     private fun deleteTask(taskId: String) {

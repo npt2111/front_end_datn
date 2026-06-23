@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -19,6 +18,7 @@ import com.example.studyassistant.databinding.FragmentAllDocumentBinding
 import com.example.studyassistant.ui.home.Fragment.document.MyDocumentAdapter
 import com.example.studyassistant.ui.home.Fragment.document.MyDocumentItem
 import com.example.studyassistant.ui.upload.ResultUploadFragment
+import com.example.studyassistant.utils.DialogUtils
 import com.example.studyassistant.utils.SessionManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -146,17 +146,18 @@ class AllDocumentFragment : Fragment() {
     }
 
     private fun deleteDocument(item: MyDocumentItem) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Xoa document?")
-            .setMessage("Ban co chac muon xoa \"${item.title}\" khong?")
-            .setNegativeButton("Khong", null)
-            .setPositiveButton("Xoa") { _, _ ->
+        DialogUtils.showConfirmDialog(
+            context = requireContext(),
+            title = "Xóa tài liệu?",
+            message = "Bạn có chắc muốn xóa tài liệu \"${item.title}\" không?",
+            positiveText = "Xóa",
+            destructive = true,
+        ) {
                 val userId = SessionManager.getUserId(requireContext()).orEmpty()
                 viewModel.deleteDocument(userId = userId, readId = item.readId) {
-                    Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Đã xóa tài liệu.", Toast.LENGTH_SHORT).show()
                 }
-            }
-            .show()
+        }
     }
 
     override fun onDestroyView() {
