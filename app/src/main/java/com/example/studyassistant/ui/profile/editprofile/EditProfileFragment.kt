@@ -137,6 +137,7 @@ class EditProfileFragment : Fragment() {
 
         DatePickerDialog(
             requireContext(),
+            R.style.ThemeOverlay_StudyAssistant_DateTimeDialog,
             { _, year, month, dayOfMonth ->
                 binding.edtBirthday.setText(
                     "%04d-%02d-%02d".format(year, month + 1, dayOfMonth)

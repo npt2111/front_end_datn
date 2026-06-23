@@ -9,7 +9,9 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
@@ -26,10 +28,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
 import io.ktor.client.request.get
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
     companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
         private var cachedAvatarUrl: String? = null
         private var cachedAvatarBitmap: Bitmap? = null
     }
@@ -60,16 +65,13 @@ class ProfileFragment : Fragment() {
         bindActions()
         observeState()
         seedCachedProfile()
+        startAutoRefresh()
     }
 
     override fun onResume() {
         super.onResume()
-        val forceRefresh = observedAvatarVersion != SessionManager.getAvatarVersion()
         seedCachedProfile()
-        viewModel.loadProfile(
-            SessionManager.getUserId(requireContext()).orEmpty(),
-            forceRefresh = forceRefresh
-        )
+        refreshProfile()
     }
 
     private fun seedCachedProfile() {
@@ -122,6 +124,24 @@ class ProfileFragment : Fragment() {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    refreshProfile()
+                }
+            }
+        }
+    }
+
+    private fun refreshProfile() {
+        viewModel.loadProfile(
+            SessionManager.getUserId(requireContext()).orEmpty(),
+            forceRefresh = true,
+        )
     }
 
     private fun bindProfile(user: AuthUser) {

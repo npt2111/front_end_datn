@@ -8,15 +8,22 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.databinding.FragmentChatDocumentBinding
 import com.example.studyassistant.utils.SessionManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 
 class ChatDocumentFragment : Fragment() {
 
     companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
         const val ARG_READ_ID = "arg_read_id"
         const val ARG_FILE_NAME = "arg_file_name"
         const val ARG_SESSION_ID = "arg_session_id"
@@ -41,7 +48,16 @@ class ChatDocumentFragment : Fragment() {
         setupRecycler()
         setupActions()
         observeState()
+        openCurrentChat()
+        startAutoRefresh()
+    }
 
+    override fun onResume() {
+        super.onResume()
+        refreshCurrentSession()
+    }
+
+    private fun openCurrentChat() {
         val readId = arguments?.getString(ARG_READ_ID).orEmpty()
         val sessionId = arguments?.getString(ARG_SESSION_ID).orEmpty()
         val fileName = arguments?.getString(ARG_FILE_NAME).orEmpty().ifBlank { "Document" }
@@ -105,6 +121,30 @@ class ChatDocumentFragment : Fragment() {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    refreshCurrentSession()
+                }
+            }
+        }
+    }
+
+    private fun refreshCurrentSession() {
+        val session = viewModel.state.value?.session ?: return
+        val sessionId = session.sessionId.orEmpty()
+        if (sessionId.isBlank()) return
+        viewModel.loadSession(
+            userId = SessionManager.getUserId(requireContext()).orEmpty(),
+            sessionId = sessionId,
+            fallbackFileName = session.fileName?.takeIf { it.isNotBlank() }
+                ?: arguments?.getString(ARG_FILE_NAME).orEmpty().ifBlank { "Document" },
+            preserveCurrent = true,
+        )
     }
 
     override fun onDestroyView() {

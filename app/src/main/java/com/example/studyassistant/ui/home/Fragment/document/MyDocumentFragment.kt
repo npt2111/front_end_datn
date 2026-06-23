@@ -17,9 +17,10 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
@@ -27,15 +28,19 @@ import com.example.studyassistant.data.AuthUser
 import com.example.studyassistant.databinding.FragmentMyDocumentBinding
 import com.example.studyassistant.ui.upload.ResultUploadFragment
 import com.example.studyassistant.utils.BitmapDecodeUtils
+import com.example.studyassistant.utils.DialogUtils
 import com.example.studyassistant.utils.SessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
 import io.ktor.client.request.get
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MyDocumentFragment : Fragment() {
     companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
         private var cachedAvatarUrl: String? = null
         private var cachedAvatarBitmap: Bitmap? = null
     }
@@ -65,7 +70,7 @@ class MyDocumentFragment : Fragment() {
         setupRecyclerView()
         observeData()
         setupButton()
-        loadDocuments()
+        startAutoRefresh()
     }
 
     override fun onResume() {
@@ -73,9 +78,8 @@ class MyDocumentFragment : Fragment() {
         val forceRefresh = observedAvatarVersion != SessionManager.getAvatarVersion()
         if (forceRefresh) {
             bindCachedProfile()
-            val userId = SessionManager.getUserId(requireContext()).orEmpty()
-            viewModel.loadMyDocumentData(userId, forceRefresh = true)
         }
+        loadDocuments(forceRefresh = true)
     }
 
     private fun setupRecyclerView() {
@@ -129,9 +133,20 @@ class MyDocumentFragment : Fragment() {
         }
     }
 
-    private fun loadDocuments() {
+    private fun loadDocuments(forceRefresh: Boolean = false) {
         val userId = SessionManager.getUserId(requireContext()).orEmpty()
-        viewModel.loadMyDocumentData(userId)
+        viewModel.loadMyDocumentData(userId, forceRefresh = forceRefresh)
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    loadDocuments(forceRefresh = true)
+                }
+            }
+        }
     }
 
     private fun bindCachedProfile() {
@@ -272,17 +287,18 @@ class MyDocumentFragment : Fragment() {
     }
 
     private fun deleteDocument(item: MyDocumentItem) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Xoa document?")
-            .setMessage("Ban co chac muon xoa \"${item.title}\" khong?")
-            .setNegativeButton("Khong", null)
-            .setPositiveButton("Xoa") { _, _ ->
+        DialogUtils.showConfirmDialog(
+            context = requireContext(),
+            title = "Xóa tài liệu?",
+            message = "Bạn có chắc muốn xóa tài liệu \"${item.title}\" không?",
+            positiveText = "Xóa",
+            destructive = true,
+        ) {
                 val userId = SessionManager.getUserId(requireContext()).orEmpty()
                 viewModel.deleteDocument(userId = userId, readId = item.readId) {
-                    Toast.makeText(requireContext(), "Da xoa document.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Đã xóa tài liệu.", Toast.LENGTH_SHORT).show()
                 }
-            }
-            .show()
+        }
     }
 
     override fun onDestroyView() {

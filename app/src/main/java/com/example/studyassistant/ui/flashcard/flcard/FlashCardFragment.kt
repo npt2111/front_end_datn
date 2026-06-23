@@ -40,11 +40,11 @@ class FlashCardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupActions()
-        observeState()
         viewModel.loadFlashcard(
             userId = SessionManager.getUserId(requireContext()).orEmpty(),
             flashcardId = arguments?.getString(ARG_FLASHCARD_ID).orEmpty(),
         )
+        observeState()
     }
 
     private fun setupActions() {
@@ -112,8 +112,8 @@ class FlashCardFragment : Fragment() {
         binding.tvNextIcon.setImageResource(
             if (state.currentIndex >= total - 1) R.drawable.ic_result_check else R.drawable.ic_next_card,
         )
-        binding.btnNext.isEnabled = !state.isSaving
-        binding.btnNext.alpha = if (state.isSaving) 0.55f else 1f
+        binding.btnNext.isEnabled = !state.isSaving && state.attempt != null
+        binding.btnNext.alpha = if (binding.btnNext.isEnabled) 1f else 0.55f
     }
 
     private fun flipCard() {

@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentAllQuizBinding
 import com.example.studyassistant.ui.quiz.resultquiz.ResultQuizFragment
+import com.example.studyassistant.utils.DialogUtils
 import com.example.studyassistant.utils.SessionManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -153,17 +153,18 @@ class AllQuizFragment : Fragment() {
     }
 
     private fun deleteQuiz(item: AllQuizItem) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Xoa quiz?")
-            .setMessage("Ban co chac muon xoa \"${item.title}\" khong?")
-            .setNegativeButton("Khong", null)
-            .setPositiveButton("Xoa") { _, _ ->
+        DialogUtils.showConfirmDialog(
+            context = requireContext(),
+            title = "Xóa quiz?",
+            message = "Bạn có chắc muốn xóa \"${item.title}\" không?",
+            positiveText = "Xóa",
+            destructive = true,
+        ) {
                 val userId = SessionManager.getUserId(requireContext()).orEmpty()
                 viewModel.deleteQuiz(userId = userId, quizId = item.quizId) {
-                    Toast.makeText(requireContext(), "Da xoa quiz.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Đã xóa quiz.", Toast.LENGTH_SHORT).show()
                 }
-            }
-            .show()
+        }
     }
 
     override fun onDestroyView() {

@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -17,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentChatAllBinding
 import com.example.studyassistant.ui.chat.chatdoc.ChatDocumentFragment
+import com.example.studyassistant.utils.DialogUtils
 import com.example.studyassistant.utils.SessionManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -143,17 +143,18 @@ class ChatAllFragment : Fragment() {
     }
 
     private fun deleteChat(item: ChatAllItem) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Xoa doan chat?")
-            .setMessage("Ban co chac muon xoa \"${item.title}\" khong?")
-            .setNegativeButton("Khong", null)
-            .setPositiveButton("Xoa") { _, _ ->
+        DialogUtils.showConfirmDialog(
+            context = requireContext(),
+            title = "Xóa đoạn chat?",
+            message = "Bạn có chắc muốn xóa \"${item.title}\" không?",
+            positiveText = "Xóa",
+            destructive = true,
+        ) {
                 val userId = SessionManager.getUserId(requireContext()).orEmpty()
                 viewModel.deleteChat(userId = userId, sessionId = item.sessionId) {
-                    Toast.makeText(requireContext(), "Da xoa doan chat.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Đã xóa đoạn chat.", Toast.LENGTH_SHORT).show()
                 }
-            }
-            .show()
+        }
     }
 
     override fun onDestroyView() {

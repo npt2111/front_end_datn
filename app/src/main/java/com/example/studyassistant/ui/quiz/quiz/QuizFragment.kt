@@ -56,10 +56,10 @@ class QuizFragment : Fragment() {
             viewModel.nextQuestion(userId)
         }
 
+        viewModel.loadQuiz(userId = userId, quizId = quizId)
         viewModel.state.observe(viewLifecycleOwner) { state ->
             render(state, userId)
         }
-        viewModel.loadQuiz(userId = userId, quizId = quizId)
     }
 
     private fun render(state: QuizUiState, userId: String) {
@@ -91,7 +91,7 @@ class QuizFragment : Fragment() {
                     selectedKey = state.selectedAnswer?.selectedAnswer.orEmpty(),
                     correctKey = state.selectedAnswer?.correctAnswer.orEmpty(),
                     isAnswered = state.selectedAnswer != null,
-                    isSubmitting = state.isSubmitting,
+                    isSubmitting = state.isSubmitting || state.attempt == null,
                     onClick = { viewModel.submitAnswer(userId, option.key) },
                 ),
             )
@@ -100,7 +100,7 @@ class QuizFragment : Fragment() {
         val hasAnswer = state.selectedAnswer != null
         binding.explanationCard.visibility = if (hasAnswer) View.VISIBLE else View.GONE
         binding.tvExplanation.text = currentQuestion?.explanation.orEmpty()
-        binding.btnNext.isEnabled = hasAnswer && !state.isSubmitting && !state.isFinished
+        binding.btnNext.isEnabled = hasAnswer && !state.isSubmitting && state.attempt != null && !state.isFinished
         binding.btnNext.alpha = if (binding.btnNext.isEnabled) 1f else 0.55f
         binding.btnNext.text = if (state.currentIndex >= total - 1) "Hoàn thành" else "Câu tiếp theo"
 

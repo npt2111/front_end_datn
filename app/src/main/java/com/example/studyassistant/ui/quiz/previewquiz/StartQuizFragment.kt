@@ -6,10 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentStartQuizBinding
 import com.example.studyassistant.ui.quiz.quiz.QuizFragment
+import com.example.studyassistant.ui.quiz.quiz.QuizViewModel
+import com.example.studyassistant.utils.SessionManager
 
 class StartQuizFragment : Fragment() {
 
@@ -23,6 +26,7 @@ class StartQuizFragment : Fragment() {
 
     private var _binding: FragmentStartQuizBinding? = null
     private val binding get() = _binding!!
+    private val quizViewModel: QuizViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,6 +41,7 @@ class StartQuizFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         renderInfo()
         setupActions()
+        prefetchQuiz()
     }
 
     private fun renderInfo() {
@@ -71,6 +76,13 @@ class StartQuizFragment : Fragment() {
                 ),
             )
         }
+    }
+
+    private fun prefetchQuiz() {
+        quizViewModel.prefetchQuiz(
+            userId = SessionManager.getUserId(requireContext()).orEmpty(),
+            quizId = arguments?.getString(ARG_QUIZ_ID).orEmpty(),
+        )
     }
 
     override fun onDestroyView() {

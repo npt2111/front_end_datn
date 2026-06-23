@@ -9,6 +9,9 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.data.ActivityChartPoint
@@ -26,9 +29,16 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.math.max
 
 class StatsFragment : Fragment() {
+    companion object {
+        private const val AUTO_REFRESH_DELAY_MS = 10_000L
+    }
+
     private val viewModel: StatsViewModel by activityViewModels()
     private var _binding: FragmentStatsBinding? = null
     private val binding get() = _binding!!
@@ -47,7 +57,12 @@ class StatsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupButton()
         observeStats()
-        viewModel.loadStats(SessionManager.getUserId(requireContext()).orEmpty())
+        startAutoRefresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStats()
     }
 
     private fun setupButton() {
@@ -65,6 +80,21 @@ class StatsFragment : Fragment() {
                 Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun startAutoRefresh() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(AUTO_REFRESH_DELAY_MS)
+                    refreshStats()
+                }
+            }
+        }
+    }
+
+    private fun refreshStats() {
+        viewModel.loadStats(SessionManager.getUserId(requireContext()).orEmpty(), forceRefresh = true)
     }
 
     private fun renderLoadingState(state: StatsUiState) {

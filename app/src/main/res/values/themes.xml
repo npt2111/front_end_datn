@@ -1,9 +1,44 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.StudyAssistant" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/blue</item>
+        <item name="colorPrimaryVariant">@color/blue_primary</item>
+        <item name="colorAccent">@color/blue</item>
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.StudyAssistant.AlertDialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.StudyAssistant.DateTimeDialog</item>
+        <item name="android:datePickerDialogTheme">@style/ThemeOverlay.StudyAssistant.DateTimeDialog</item>
+        <item name="android:timePickerDialogTheme">@style/ThemeOverlay.StudyAssistant.DateTimeDialog</item>
     </style>
 
     <style name="Theme.StudyAssistant" parent="Base.Theme.StudyAssistant" />
+
+    <style name="ThemeOverlay.StudyAssistant.AlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="android:windowMinWidthMajor">86%</item>
+        <item name="android:windowMinWidthMinor">86%</item>
+        <item name="android:fontFamily">@font/fontregular</item>
+        <item name="colorAccent">@color/blue</item>
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_window</item>
+        <item name="buttonBarPositiveButtonStyle">@style/StudyAssistant.Dialog.PositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/StudyAssistant.Dialog.NegativeButton</item>
+    </style>
+
+    <style name="ThemeOverlay.StudyAssistant.DateTimeDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:fontFamily">@font/fontregular</item>
+        <item name="android:textColorPrimary">@color/item_text_primary</item>
+        <item name="android:textColorSecondary">@color/item_text_secondary</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_window</item>
+    </style>
+
+    <style name="StudyAssistant.Dialog.PositiveButton" parent="@style/Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/blue</item>
+        <item name="android:fontFamily">@font/fontbold</item>
+    </style>
+
+    <style name="StudyAssistant.Dialog.NegativeButton" parent="@style/Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/item_text_secondary</item>
+        <item name="android:fontFamily">@font/fontbold</item>
+    </style>
 </resources>
