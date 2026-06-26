@@ -205,6 +205,9 @@ class EditProfileFragment : Fragment() {
         binding.edtPhone.setText(user.userPhone.orEmpty())
         binding.edtAddress.setText(user.userAddress.orEmpty())
         binding.edtBirthday.setText(normalizeBirthday(user.userBirthday))
+        if (pendingAvatarBitmap != null && !user.userAvatarUrl.isNullOrBlank()) {
+            SessionManager.notifyAvatarChanged(user)
+        }
         if (pendingAvatarBitmap == null) {
             loadAvatar(user.userAvatarUrl)
         }

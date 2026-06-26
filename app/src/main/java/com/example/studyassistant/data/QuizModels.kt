@@ -83,7 +83,9 @@ data class WrongQuestionInsight(
     @SerialName("question_number") val questionNumber: Int = 0,
     val question: String = "",
     @SerialName("selected_answer") val selectedAnswer: String = "",
+    @SerialName("selected_answer_text") val selectedAnswerText: String = "",
     @SerialName("correct_answer") val correctAnswer: String = "",
+    @SerialName("correct_answer_text") val correctAnswerText: String = "",
     val explanation: String = "",
 )
 
@@ -133,6 +135,7 @@ data class QuizAttemptResponse(
     val recommendations: List<LearningRecommendation> = emptyList(),
     @SerialName("wrong_questions") val wrongQuestions: List<WrongQuestionInsight> = emptyList(),
     @SerialName("accuracy_percent") val accuracyPercent: Double = 0.0,
+    @SerialName("ai_generated") val aiGenerated: Boolean = false,
     val error: JsonElement? = null,
 )
 

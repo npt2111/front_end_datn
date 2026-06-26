@@ -27,6 +27,15 @@ class UploadViewModel : ViewModel() {
     val state: LiveData<UploadUiState> = _state
     private var progressJob: Job? = null
 
+    fun prepareForNewUpload() {
+        val current = _state.value ?: UploadUiState()
+        if (current.isUploading || current.isPolling) return
+        if (current != UploadUiState()) {
+            progressJob?.cancel()
+            _state.value = UploadUiState()
+        }
+    }
+
     fun uploadDocument(
         userId: String,
         fileName: String,
@@ -34,11 +43,11 @@ class UploadViewModel : ViewModel() {
         fileBytes: ByteArray,
     ) {
         if (userId.isBlank()) {
-            _state.value = UploadUiState(error = "Thieu user id. Vui long dang nhap lai.")
+            _state.value = UploadUiState(error = "Thiếu user id. Vui lòng đăng nhập lại.")
             return
         }
         if (fileBytes.isEmpty()) {
-            _state.value = UploadUiState(error = "File rong.")
+            _state.value = UploadUiState(error = "File rỗng.")
             return
         }
 
@@ -64,7 +73,7 @@ class UploadViewModel : ViewModel() {
                     val readResult = result.data.readResult
                     val readId = readResult?.readId
                     if (readId.isNullOrBlank()) {
-                        _state.value = UploadUiState(error = "API thieu id_read.")
+                        _state.value = UploadUiState(error = "API thiếu id_read.")
                         return@launch
                     }
 
@@ -78,7 +87,7 @@ class UploadViewModel : ViewModel() {
                         wordCount = readResult.sourceWordCount,
                         createdAt = readResult.createdAt,
                         error = if (readResult.status == "failed") {
-                            readResult.error ?: "Doc file that bai."
+                            readResult.error ?: "Đọc file thất bại."
                         } else {
                             null
                         },
@@ -104,6 +113,7 @@ class UploadViewModel : ViewModel() {
                 78 to "processing",
                 88 to "processing",
                 94 to "processing",
+                99 to "processing",
             )
 
             for ((progress, status) in stages) {

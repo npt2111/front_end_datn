@@ -46,9 +46,9 @@ object QuizApiService {
         expectSuccess = true
         install(ContentNegotiation) { json(json) }
         install(HttpTimeout) {
-            requestTimeoutMillis = 180_000
+            requestTimeoutMillis = 300_000
             connectTimeoutMillis = 30_000
-            socketTimeoutMillis = 180_000
+            socketTimeoutMillis = 300_000
         }
         defaultRequest {
             url(BASE_URL)
@@ -137,6 +137,21 @@ object QuizApiService {
         return try {
             val response: QuizAttemptResponse = client.post("/api/quiz/attempts/$attemptId/finish/") {
                 setBody(request)
+            }.body()
+            ApiResult.Success(response)
+        } catch (e: ClientRequestException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: ServerResponseException) {
+            ApiResult.Error(e.response.status.value, parseError(e.response.bodyAsText()))
+        } catch (e: Exception) {
+            ApiResult.Error(null, e.message ?: "Network error")
+        }
+    }
+
+    suspend fun getAttempt(attemptId: String, userId: String): ApiResult<QuizAttemptResponse> {
+        return try {
+            val response: QuizAttemptResponse = client.get("/api/quiz/attempts/$attemptId/") {
+                parameter("user_id", userId)
             }.body()
             ApiResult.Success(response)
         } catch (e: ClientRequestException) {

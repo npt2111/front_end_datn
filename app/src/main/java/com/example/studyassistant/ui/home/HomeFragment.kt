@@ -10,11 +10,13 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.example.studyassistant.R
 import com.example.studyassistant.databinding.FragmentHomeBinding
+import com.example.studyassistant.ui.notification.NotifiViewModel
 import com.example.studyassistant.ui.home.Fragment.document.MyDocumentFragment
 import com.example.studyassistant.utils.SessionManager
 
 class HomeFragment : Fragment() {
     private val viewModel: HomeViewModel by activityViewModels()
+    private val notifiViewModel: NotifiViewModel by activityViewModels()
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private var lastShownError: String? = null
@@ -50,6 +52,9 @@ class HomeFragment : Fragment() {
                 lastShownError = state.error
                 Toast.makeText(requireContext(), state.error, Toast.LENGTH_SHORT).show()
             }
+        }
+        notifiViewModel.state.observe(viewLifecycleOwner) { state ->
+            binding.viewNotificationDot.visibility = if (state.hasUnread) View.VISIBLE else View.GONE
         }
     }
 
@@ -98,6 +103,9 @@ class HomeFragment : Fragment() {
         binding.tvCheckQR.setOnClickListener {
             findNavController().navigate(R.id.checkQrFragment)
         }
+        binding.imgBell.setOnClickListener {
+            findNavController().navigate(R.id.notifiFragment)
+        }
     }
 
     private fun replaceFragment(fragment: Fragment) {
@@ -110,6 +118,7 @@ class HomeFragment : Fragment() {
         val userId = SessionManager.getUserId(requireContext()).orEmpty()
         viewModel.loadHomeData(userId, forceRefresh = true)
         viewModel.checkInToday(userId)
+        notifiViewModel.loadNotifications(userId, forceRefresh = true)
     }
 
     override fun onDestroyView() {

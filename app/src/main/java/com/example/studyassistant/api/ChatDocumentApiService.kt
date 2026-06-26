@@ -63,8 +63,8 @@ object ChatDocumentApiService {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
         } catch (e: ServerResponseException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
-        } catch (e: Exception) {
-            ApiResult.Error(null, e.message ?: "Network error")
+        } catch (_: Exception) {
+            ApiResult.Error(null, "Không thể kết nối máy chủ.")
         }
     }
 
@@ -80,8 +80,8 @@ object ChatDocumentApiService {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
         } catch (e: ServerResponseException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
-        } catch (e: Exception) {
-            ApiResult.Error(null, e.message ?: "Network error")
+        } catch (_: Exception) {
+            ApiResult.Error(null, "Không thể kết nối máy chủ.")
         }
     }
 
@@ -95,8 +95,8 @@ object ChatDocumentApiService {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
         } catch (e: ServerResponseException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
-        } catch (e: Exception) {
-            ApiResult.Error(null, e.message ?: "Network error")
+        } catch (_: Exception) {
+            ApiResult.Error(null, "Không thể kết nối máy chủ.")
         }
     }
 
@@ -110,8 +110,8 @@ object ChatDocumentApiService {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
         } catch (e: ServerResponseException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
-        } catch (e: Exception) {
-            ApiResult.Error(null, e.message ?: "Network error")
+        } catch (_: Exception) {
+            ApiResult.Error(null, "Không thể kết nối máy chủ.")
         }
     }
 
@@ -125,40 +125,76 @@ object ChatDocumentApiService {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
         } catch (e: ServerResponseException) {
             ApiResult.Error(e.response.status.value, parseError(e.response.status.value, e.response.bodyAsText()))
-        } catch (e: Exception) {
-            ApiResult.Error(null, e.message ?: "Network error")
+        } catch (_: Exception) {
+            ApiResult.Error(null, "Không thể kết nối máy chủ.")
         }
     }
 
     private fun parseError(code: Int?, raw: String): String {
-        if (raw.isBlank()) return "Unknown error"
-        if (raw.trimStart().startsWith("<!DOCTYPE", ignoreCase = true) || raw.trimStart().startsWith("<html", ignoreCase = true)) {
+        val cleanRaw = raw.trim()
+        if (cleanRaw.isBlank()) return "Có lỗi xảy ra, vui lòng thử lại."
+        if (isAiBusyError(cleanRaw) || code == 503 || code == 429) {
+            return "AI đang bận, vui lòng thử lại sau ít phút."
+        }
+        if (cleanRaw.startsWith("<!DOCTYPE", ignoreCase = true) || cleanRaw.startsWith("<html", ignoreCase = true)) {
             return if (code == 404) {
-                "Backend chua co API chat tai lieu. Hay deploy backend moi roi thu lai."
+                "Backend chưa có API chat tài liệu. Hãy deploy backend mới rồi thử lại."
             } else {
-                "Backend tra ve loi HTML (${code ?: "unknown"})."
+                "Máy chủ đang gặp lỗi, vui lòng thử lại."
             }
         }
         return try {
-            val root = json.parseToJsonElement(raw)
+            val root = json.parseToJsonElement(cleanRaw)
             when (root) {
                 is JsonObject -> {
-                    root["message"]?.firstReadableText()
+                    val message = root["message"]?.firstReadableText()
                         ?: root["detail"]?.firstReadableText()
                         ?: root["errors"]?.firstReadableText()
                         ?: root["error"]?.firstReadableText()
-                        ?: raw
+                        ?: cleanRaw
+                    if (isAiBusyError(message)) {
+                        "AI đang bận, vui lòng thử lại sau ít phút."
+                    } else {
+                        message.takeIf { !looksLikeRawJson(it) }
+                            ?: "AI chưa trả lời được, vui lòng thử lại."
+                    }
                 }
-                else -> root.firstReadableText() ?: raw
+                else -> root.firstReadableText() ?: cleanRaw
             }
         } catch (_: Exception) {
-            raw
+            if (looksLikeRawJson(cleanRaw)) {
+                "AI chưa trả lời được, vui lòng thử lại."
+            } else {
+                cleanRaw
+            }
         }
+    }
+
+    private fun isAiBusyError(value: String): Boolean {
+        return value.contains("Gemini loi", ignoreCase = true)
+            || value.contains("Gemini lỗi", ignoreCase = true)
+            || value.contains("Groq loi", ignoreCase = true)
+            || value.contains("Groq lỗi", ignoreCase = true)
+            || value.contains("UNAVAILABLE", ignoreCase = true)
+            || value.contains("high demand", ignoreCase = true)
+            || value.contains("rate limit", ignoreCase = true)
+            || value.contains("rate_limit", ignoreCase = true)
+            || value.contains("quota", ignoreCase = true)
+            || value.contains("503", ignoreCase = true)
+            || value.contains("429", ignoreCase = true)
+            || value.contains("temporarily", ignoreCase = true)
+            || value.contains("quá tải", ignoreCase = true)
+            || value.contains("đang bận", ignoreCase = true)
+    }
+
+    private fun looksLikeRawJson(value: String): Boolean {
+        val trimmed = value.trim()
+        return trimmed.startsWith("{") || trimmed.startsWith("[") || trimmed.contains("\"error\"")
     }
 
     private fun JsonElement.firstReadableText(): String? {
         return when (this) {
-            is JsonPrimitive -> contentOrNull?.trim()
+            is JsonPrimitive -> contentOrNull?.trim()?.takeIf { it.isNotBlank() }
             is JsonArray -> firstNotNullOfOrNull { it.firstReadableText() }
             is JsonObject -> values.firstNotNullOfOrNull { it.firstReadableText() }
             else -> null

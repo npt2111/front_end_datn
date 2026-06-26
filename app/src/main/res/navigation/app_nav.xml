@@ -137,4 +137,8 @@
         android:id="@+id/chatDocumentFragment"
         android:name="com.example.studyassistant.ui.chat.chatdoc.ChatDocumentFragment"
         android:label="Document Chat" />
+    <fragment
+        android:id="@+id/notifiFragment"
+        android:name="com.example.studyassistant.ui.notification.NotifiFragment"
+        android:label="Thông báo" />
 </navigation>

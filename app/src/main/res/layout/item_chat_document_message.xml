@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="18dp"
-    android:paddingVertical="8dp">
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="5dp">
 
     <FrameLayout
         android:id="@+id/aiAvatar"
@@ -19,7 +19,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_gravity="center"
-            android:src="@drawable/ic_result_sparkle"
+            android:src="@drawable/logonobg"
             app:tint="#5B667A" />
     </FrameLayout>
 

@@ -198,6 +198,7 @@
                     android:id="@+id/layoutGrowth"
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
+                    android:layout_marginTop="10dp"
                     android:background="@drawable/bg_stats_badge_green"
                     android:gravity="center"
                     android:orientation="horizontal"

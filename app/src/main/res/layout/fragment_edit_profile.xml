@@ -74,8 +74,8 @@
                     android:layout_gravity="center"
                     android:background="@drawable/bg_avatar_ring"
                     android:clipToOutline="true"
-                    android:padding="26dp"
-                    android:scaleType="matrix"
+                    android:padding="5dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_user"
                     app:tint="#6B7280" />
 

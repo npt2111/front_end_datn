@@ -58,6 +58,7 @@ object SessionManager {
 
         val mergedUser = mergeProtectedAvatar(user)
         memoryUser = mergedUser
+        syncProtectedAvatarFromUser(mergedUser)
         if (!remember) {
             clearStoredUser(context, keepPendingNewUser = true)
             return mergedUser
@@ -71,8 +72,18 @@ object SessionManager {
         val avatarUserId = protectedAvatarUserId
         if (avatarUrl.isNullOrBlank() || avatarUserId.isNullOrBlank()) return user
         if (user.userId != avatarUserId) return user
-        if (user.userAvatarUrl == avatarUrl) return user
         return user.copy(avatarUrl = avatarUrl)
+    }
+
+    private fun syncProtectedAvatarFromUser(user: AuthUser?) {
+        val userId = user?.userId
+        val avatarUrl = user?.userAvatarUrl?.takeIf { it.isNotBlank() }
+        if (!userId.isNullOrBlank() && !avatarUrl.isNullOrBlank()) {
+            if (protectedAvatarUserId == userId && protectedAvatarUrl == avatarUrl) return
+            protectedAvatarUserId = userId
+            protectedAvatarUrl = avatarUrl
+            avatarVersion++
+        }
     }
 
     private fun writeUserProfile(context: Context, user: AuthUser) {
@@ -159,14 +170,7 @@ object SessionManager {
     }
 
     fun notifyAvatarChanged(user: AuthUser? = memoryUser) {
-        val userId = user?.userId
-        val avatarUrl = user?.userAvatarUrl?.takeIf { it.isNotBlank() }
-        if (!userId.isNullOrBlank() && !avatarUrl.isNullOrBlank()) {
-            protectedAvatarUserId = userId
-            protectedAvatarUrl = avatarUrl
-            memoryUser = user
-        }
-        avatarVersion++
+        syncProtectedAvatarFromUser(user)
     }
 
     fun getAvatarVersion(): Long = avatarVersion

@@ -127,6 +127,7 @@ class QuizFragment : Fragment() {
                     ResultQuizFragment.ARG_ELAPSED_SECONDS to (state.attempt?.elapsedSeconds ?: state.elapsedSeconds),
                     ResultQuizFragment.ARG_RECOMMENDATIONS_JSON to resultJson.encodeToString(state.recommendations),
                     ResultQuizFragment.ARG_WRONG_QUESTIONS_JSON to resultJson.encodeToString(state.wrongQuestions),
+                    ResultQuizFragment.ARG_AI_GENERATED to state.aiGenerated,
                 ),
                 options,
             )
