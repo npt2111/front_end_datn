@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="5dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/cardNotification"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_notification_item_read"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:minHeight="82dp"
+        android:padding="14dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/iconBox"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_notification_icon"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imgNotificationIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="Loại thông báo"
+                android:src="@drawable/ic_bell"
+                app:tint="#0A5ACB" />
+        </FrameLayout>
+
+        <View
+            android:id="@+id/viewUnreadDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/bg_notification_unread_dot"
+            app:layout_constraintEnd_toEndOf="@id/iconBox"
+            app:layout_constraintTop_toTopOf="@id/iconBox" />
+
+        <TextView
+            android:id="@+id/tvNotificationTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontbold"
+            android:maxLines="1"
+            android:textColor="#111827"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toStartOf="@id/tvNotificationTime"
+            app:layout_constraintStart_toEndOf="@id/iconBox"
+            app:layout_constraintTop_toTopOf="@id/iconBox"
+            tools:text="Kế hoạch học tập" />
+
+        <TextView
+            android:id="@+id/tvNotificationTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fontregular"
+            android:textColor="#6B7280"
+            android:textSize="11sp"
+            app:layout_constraintBaseline_toBaselineOf="@id/tvNotificationTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="2 giờ trước" />
+
+        <TextView
+            android:id="@+id/tvNotificationMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fontregular"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textColor="#4B5563"
+            android:textSize="13sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/iconBox"
+            app:layout_constraintTop_toBottomOf="@id/tvNotificationTitle"
+            tools:text="Ôn tập Toán - hôm nay, 08:00, ưu tiên cao" />
+
+        <TextView
+            android:id="@+id/tvNotificationStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="7dp"
+            android:fontFamily="@font/fontbold"
+            android:textColor="#0A5ACB"
+            android:textSize="11sp"
+            app:layout_constraintStart_toEndOf="@id/iconBox"
+            app:layout_constraintTop_toBottomOf="@id/tvNotificationMessage"
+            tools:text="Chưa đọc" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

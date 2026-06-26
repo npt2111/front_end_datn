@@ -37,6 +37,7 @@ class ResultQuizFragment : Fragment() {
         const val ARG_ELAPSED_SECONDS = "arg_elapsed_seconds"
         const val ARG_RECOMMENDATIONS_JSON = "arg_recommendations_json"
         const val ARG_WRONG_QUESTIONS_JSON = "arg_wrong_questions_json"
+        const val ARG_AI_GENERATED = "arg_ai_generated"
     }
 
     private var _binding: FragmentResultQuizBinding? = null
@@ -59,7 +60,9 @@ class ResultQuizFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         renderResult()
         setupActions()
+        observeInsights()
         observeRetake()
+        loadHistoryInsightsIfNeeded()
     }
 
     private fun renderResult() {
@@ -93,9 +96,12 @@ class ResultQuizFragment : Fragment() {
         completion: Double,
         total: Int,
         correct: Int,
+        recommendationsOverride: List<LearningRecommendation>? = null,
+        wrongQuestionsOverride: List<WrongQuestionInsight>? = null,
+        aiGeneratedOverride: Boolean? = null,
     ) {
-        val wrongQuestions = decodeWrongQuestions()
-        val recommendations = decodeRecommendations().ifEmpty {
+        val wrongQuestions = wrongQuestionsOverride ?: decodeWrongQuestions()
+        val recommendations = (recommendationsOverride ?: decodeRecommendations()).ifEmpty {
             buildFallbackRecommendations(
                 accuracy = accuracy,
                 completion = completion,
@@ -105,6 +111,11 @@ class ResultQuizFragment : Fragment() {
         }
 
         binding.learningPanel.visibility = View.VISIBLE
+        binding.tvLearningPanelTitle.text = if (aiGeneratedOverride ?: (arguments?.getBoolean(ARG_AI_GENERATED) == true)) {
+            "AI gợi ý học tập"
+        } else {
+            "Gợi ý học tập"
+        }
         binding.tvLearningSuggestions.text = recommendations.joinToString("\n\n") { item ->
             val title = item.title.ifBlank { "Gợi ý" }
             if (item.message.isBlank()) {
@@ -126,13 +137,27 @@ class ResultQuizFragment : Fragment() {
             wrongQuestions.take(5).forEach { item ->
                 append("\n\nCâu ${item.questionNumber.coerceAtLeast(item.questionIndex + 1)}")
                 if (item.question.isNotBlank()) append(": ${item.question}")
-                if (item.selectedAnswer.isNotBlank()) append("\nBạn chọn: ${item.selectedAnswer}")
-                if (item.correctAnswer.isNotBlank()) append("\nĐáp án đúng: ${item.correctAnswer}")
+                formatAnswer(item.selectedAnswer, item.selectedAnswerText).takeIf { it.isNotBlank() }?.let {
+                    append("\nBạn chọn: $it")
+                }
+                formatAnswer(item.correctAnswer, item.correctAnswerText).takeIf { it.isNotBlank() }?.let {
+                    append("\nĐáp án đúng: $it")
+                }
                 if (item.explanation.isNotBlank()) append("\nGiải thích: ${item.explanation}")
             }
             if (wrongQuestions.size > 5) {
                 append("\n\nCòn ${wrongQuestions.size - 5} câu sai khác. Hãy làm lại quiz để ôn tập tiếp.")
             }
+        }
+    }
+
+    private fun formatAnswer(key: String, text: String): String {
+        val answerKey = key.trim()
+        val answerText = text.trim()
+        return when {
+            answerKey.isNotBlank() && answerText.isNotBlank() -> "$answerKey. $answerText"
+            answerKey.isNotBlank() -> answerKey
+            else -> answerText
         }
     }
 
@@ -194,6 +219,43 @@ class ResultQuizFragment : Fragment() {
         return runCatching {
             resultJson.decodeFromString<List<WrongQuestionInsight>>(raw)
         }.getOrDefault(emptyList())
+    }
+
+    private fun loadHistoryInsightsIfNeeded() {
+        if (decodeRecommendations().isNotEmpty() || decodeWrongQuestions().isNotEmpty()) return
+        val userId = SessionManager.getUserId(requireContext()).orEmpty()
+        val attemptId = arguments?.getString(ARG_ATTEMPT_ID).orEmpty()
+        if (userId.isBlank() || attemptId.isBlank()) return
+
+        binding.tvLearningSuggestions.text = "AI đang tải lại gợi ý học tập từ kết quả quiz..."
+        viewModel.loadAttemptInsights(userId = userId, attemptId = attemptId)
+    }
+
+    private fun observeInsights() {
+        viewModel.insightState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                ResultInsightState.Idle -> Unit
+                ResultInsightState.Loading -> Unit
+                is ResultInsightState.Loaded -> {
+                    if (state.attemptId != arguments?.getString(ARG_ATTEMPT_ID).orEmpty()) return@observe
+                    val correct = arguments?.getInt(ARG_CORRECT_COUNT) ?: 0
+                    val total = (arguments?.getInt(ARG_TOTAL_QUESTIONS) ?: 0).coerceAtLeast(1)
+                    val accuracy = ((correct.toFloat() / total.toFloat()) * 100).toInt()
+                    renderLearningInsights(
+                        accuracy = accuracy,
+                        completion = arguments?.getDouble(ARG_COMPLETION_PERCENT) ?: accuracy.toDouble(),
+                        total = total,
+                        correct = correct,
+                        recommendationsOverride = state.recommendations,
+                        wrongQuestionsOverride = state.wrongQuestions,
+                        aiGeneratedOverride = state.aiGenerated,
+                    )
+                }
+                is ResultInsightState.Error -> {
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     private fun setupActions() {

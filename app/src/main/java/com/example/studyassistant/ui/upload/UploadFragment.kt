@@ -43,6 +43,9 @@ class UploadFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        hasNavigatedResult = false
+        lastShownError = null
+        viewModel.prepareForNewUpload()
         setupActions()
         observeState()
     }
@@ -65,7 +68,7 @@ class UploadFragment : Fragment() {
     private fun handlePickedDocument(uri: Uri) {
         val userId = SessionManager.getUserId(requireContext())
         if (userId.isNullOrBlank()) {
-            toast("Ban chua dang nhap, vui long dang nhap lai.")
+            toast("Bạn chưa đăng nhập, vui lòng đăng nhập lại.")
             return
         }
 
@@ -78,12 +81,12 @@ class UploadFragment : Fragment() {
         }
 
         if (bytes == null || bytes.isEmpty()) {
-            toast("Khong doc duoc noi dung file.")
+            toast("Không đọc được nội dung file.")
             return
         }
 
         if (bytes.size > 20 * 1024 * 1024) {
-            toast("File vuot qua 20MB.")
+            toast("File vượt quá 20MB.")
             return
         }
 
@@ -112,17 +115,17 @@ class UploadFragment : Fragment() {
             binding.tvPercent.text = "$safeProgress%"
 
             binding.tvAnalyzing.text = when ((state.status ?: "").lowercase()) {
-                "uploading" -> "Dang tai file..."
-                "processing" -> "Dang doc tai lieu..."
-                "done" -> "Doc tai lieu hoan tat"
-                "failed" -> "Doc tai lieu that bai"
+                "uploading" -> "Đang tải file..."
+                "processing" -> "Đang đọc tài liệu..."
+                "done" -> "Đọc tài liệu hoàn tất"
+                "failed" -> "Đọc tài liệu thất bại"
                 else -> getString(R.string.upload_analyzing)
             }
 
             binding.tvProcessing.text = when {
                 !state.error.isNullOrBlank() -> state.error
-                state.status.equals("uploading", ignoreCase = true) -> "Dang gui file len he thong"
-                state.status.equals("processing", ignoreCase = true) -> "Dang trich xuat va phan tich noi dung"
+                state.status.equals("uploading", ignoreCase = true) -> "Đang gửi tài liệu lên hệ thống"
+                state.status.equals("processing", ignoreCase = true) -> "Đang trích xuất và phân tích nội dung"
                 !state.fileName.isNullOrBlank() -> "File: ${state.fileName}"
                 else -> getString(R.string.upload_processing)
             }

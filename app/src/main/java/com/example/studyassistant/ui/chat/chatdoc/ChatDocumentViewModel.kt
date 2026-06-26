@@ -29,7 +29,7 @@ class ChatDocumentViewModel : ViewModel() {
         val current = _state.value ?: ChatDocumentUiState()
         if (current.isLoading) return
         if (userId.isBlank() || readId.isBlank()) {
-            _state.value = current.copy(fileName = fileName, error = "Thieu thong tin chat voi tai lieu.")
+            _state.value = current.copy(fileName = fileName, error = "Thiếu thông tin chat với tài liệu.")
             return
         }
         viewModelScope.launch {
@@ -74,7 +74,7 @@ class ChatDocumentViewModel : ViewModel() {
         val current = _state.value ?: ChatDocumentUiState()
         if (current.isLoading || current.isSending) return
         if (userId.isBlank() || sessionId.isBlank()) {
-            _state.value = current.copy(fileName = fallbackFileName, error = "Thieu thong tin phien chat.")
+            _state.value = current.copy(fileName = fallbackFileName, error = "Thiếu thông tin phiên chat.")
             return
         }
 
@@ -117,7 +117,7 @@ class ChatDocumentViewModel : ViewModel() {
         val trimmed = message.trim()
         if (current.isSending || trimmed.isBlank()) return
         if (userId.isBlank() || sessionId.isBlank()) {
-            _state.value = current.copy(error = "Chua mo duoc phien chat.")
+            _state.value = current.copy(error = "Chưa mở được phiên chat.")
             return
         }
 
@@ -142,24 +142,75 @@ class ChatDocumentViewModel : ViewModel() {
             )
             when (val result = ChatDocumentApiService.sendMessage(request)) {
                 is ApiResult.Success -> {
+                    val latest = _state.value ?: current
                     val savedUser = result.data.userMessage ?: pendingUserMessage
-                    val assistant = result.data.assistantMessage
-                    val baseMessages = current.messages + savedUser
-                    _state.value = (_state.value ?: current).copy(
+                    val assistant = result.data.assistantMessage ?: ChatDocumentMessage(
+                        id = "local-assistant-${System.currentTimeMillis()}",
+                        role = "assistant",
+                        content = "Mình đã nhận được câu hỏi, nhưng hiện chưa lấy được câu trả lời từ máy chủ. Bạn thử gửi lại sau ít phút nhé.",
+                    )
+                    val baseMessages = replaceLocalMessage(
+                        messages = latest.messages.filterNot { it.role == "typing" },
+                        localMessage = pendingUserMessage,
+                        savedMessage = savedUser,
+                    )
+                    _state.value = latest.copy(
                         isSending = false,
                         session = result.data.session ?: current.session,
-                        messages = if (assistant != null) baseMessages + assistant else baseMessages,
+                        messages = appendIfNew(baseMessages, assistant),
                         error = null,
                     )
                 }
                 is ApiResult.Error -> {
-                    _state.value = (_state.value ?: current).copy(
+                    val latest = _state.value ?: current
+                    val assistant = ChatDocumentMessage(
+                        id = "local-assistant-${System.currentTimeMillis()}",
+                        role = "assistant",
+                        content = result.message.ifBlank {
+                            "Hiện tại AI chưa phản hồi được. Mình vẫn giữ câu hỏi của bạn để bạn thử lại sau."
+                        },
+                    )
+                    _state.value = latest.copy(
                         isSending = false,
-                        messages = current.messages,
-                        error = result.message,
+                        messages = appendIfNew(latest.messages.filterNot { it.role == "typing" }, assistant),
+                        error = null,
                     )
                 }
             }
         }
+    }
+
+    private fun replaceLocalMessage(
+        messages: List<ChatDocumentMessage>,
+        localMessage: ChatDocumentMessage,
+        savedMessage: ChatDocumentMessage,
+    ): List<ChatDocumentMessage> {
+        var replaced = false
+        val updated = messages.map { message ->
+            if (message.sameMessageAs(localMessage)) {
+                replaced = true
+                savedMessage
+            } else {
+                message
+            }
+        }
+        return if (replaced || updated.any { it.sameMessageAs(savedMessage) }) {
+            updated
+        } else {
+            updated + savedMessage
+        }
+    }
+
+    private fun appendIfNew(
+        messages: List<ChatDocumentMessage>,
+        newMessage: ChatDocumentMessage,
+    ): List<ChatDocumentMessage> {
+        return if (messages.any { it.sameMessageAs(newMessage) }) messages else messages + newMessage
+    }
+
+    private fun ChatDocumentMessage.sameMessageAs(other: ChatDocumentMessage): Boolean {
+        val thisId = messageId.orEmpty()
+        val otherId = other.messageId.orEmpty()
+        return thisId.isNotBlank() && thisId == otherId
     }
 }

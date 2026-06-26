@@ -28,6 +28,7 @@ data class QuizUiState(
     val recommendations: List<LearningRecommendation> = emptyList(),
     val wrongQuestions: List<WrongQuestionInsight> = emptyList(),
     val accuracyPercent: Double = 0.0,
+    val aiGenerated: Boolean = false,
     val isSubmitting: Boolean = false,
     val isFinished: Boolean = false,
     val error: String? = null,
@@ -205,6 +206,7 @@ class QuizViewModel : ViewModel() {
                         recommendations = result.data.recommendations,
                         wrongQuestions = result.data.wrongQuestions,
                         accuracyPercent = result.data.accuracyPercent,
+                        aiGenerated = result.data.aiGenerated,
                         isSubmitting = false,
                         isFinished = true,
                     )

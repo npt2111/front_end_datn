@@ -46,9 +46,9 @@ object FlashCardApiService {
         expectSuccess = true
         install(ContentNegotiation) { json(json) }
         install(HttpTimeout) {
-            requestTimeoutMillis = 180_000
+            requestTimeoutMillis = 300_000
             connectTimeoutMillis = 30_000
-            socketTimeoutMillis = 180_000
+            socketTimeoutMillis = 300_000
         }
         defaultRequest {
             url(BASE_URL)

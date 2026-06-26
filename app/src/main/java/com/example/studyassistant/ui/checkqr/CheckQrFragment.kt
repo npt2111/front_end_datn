@@ -38,7 +38,7 @@ class CheckQrFragment : Fragment() {
         if (granted) {
             startScanner()
         } else {
-            Toast.makeText(requireContext(), "Can quyen camera de quet QR.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Cần quyền camera để quét QR.", Toast.LENGTH_SHORT).show()
         }
     }
 

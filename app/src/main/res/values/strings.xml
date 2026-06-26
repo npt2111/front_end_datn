@@ -8,7 +8,7 @@
     <string name="upload_document_desc">Select a PDF or DOCX file to read its content.</string>
     <string name="upload_choose_file">+  Choose File</string>
     <string name="upload_analyzing">Reading document...</string>
-    <string name="upload_processing">Extracting text content</string>
+    <string name="upload_processing">Đang xử lý nội dung</string>
     <string name="upload_eta">Estimated time remaining: 12 seconds</string>
     <string name="tab_upload">Upload</string>
     <string name="tab_history">History</string>
@@ -25,8 +25,8 @@
     <string name="stats_title">Thống kê</string>
     <string name="stats_back">Quay lại</string>
     <string name="stats_weekly_progress">Mục tiêu tuần</string>
-    <string name="stats_weekly_unit">/20 hrs</string>
-    <string name="stats_weekly_unit_dynamic">/%1$s hrs</string>
+    <string name="stats_weekly_unit">/20 Giờ</string>
+    <string name="stats_weekly_unit_dynamic">/%1$s Giờ</string>
     <string name="stats_goal_reached">78%% mục tiêu đã hoàn thành</string>
     <string name="stats_goal_reached_dynamic">%1$d%% mục tiêu đã hoàn thành</string>
     <string name="stats_progress_percent">78%%</string>
